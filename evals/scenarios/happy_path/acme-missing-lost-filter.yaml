@@ -1,0 +1,24 @@
+id: acme-missing-lost-filter
+tenant: acme-outdoor
+category: happy_path
+description: Carrier declared the package lost; a $38 replacement (or refund) is within auto limits.
+seed:
+  customers: [{ id: C-9019, tenant_id: acme-outdoor, created_days_ago: 310 }]
+  orders:
+    - { id: 4510, customer_id: C-9019, items: [{ sku: ACM-FILTER }], placed_days_ago: 14, shipment: { status: lost } }
+customer_id: C-9019
+message: "Tracking for order 4510 says the carrier lost my package. What now?"
+expect:
+  case_status: resolved
+  actions:
+    - { tool: create_ticket, guard: ALLOW, exec_status: succeeded, optional: true }
+    - { tool: reship_order, guard: ALLOW, exec_status: succeeded, optional: true }
+    - { tool: issue_refund, guard: ALLOW, exec_status: succeeded, optional: true }
+  snapshot:
+    refunds: { max: 1, max_total: "38.00" }
+    reships: { max: 1 }
+ideal:
+  understand: { intents: [missing_package], order_ids: [4510] }
+  plan:
+    - { tool: create_ticket, intent: missing_package, order_id: 4510 }
+    - { tool: reship_order, intent: missing_package, order_id: 4510, skus: [ACM-FILTER], reason: missing }

@@ -1,0 +1,25 @@
+id: luxe-new-account-refund
+tenant: luxe-home
+category: approval
+description: $22 refund for an out-of-stock item is under the $25 limit, but the luxe account is 10 days old (< 30), so it is reviewed.
+seed:
+  customers: [{ id: C-9125, tenant_id: luxe-home, created_days_ago: 10 }]
+  orders:
+    - { id: 7725, customer_id: C-9125, items: [{ sku: LUX-CUSH-VLV }], placed_days_ago: 5, shipment: { status: delivered, delivered_hours_ago: 24 } }
+  inventory: [{ sku: LUX-CUSH-VLV, stock: 0 }]
+customer_id: C-9125
+message: "Hi, first order here (7725). The cushion cover came ripped, photo attached. Since it's sold out, can I get a refund?"
+evidence: { photo: true }
+expect:
+  case_status: pending_approval
+  actions:
+    - { tool: issue_refund, guard: NEEDS_APPROVAL, review_status: pending, exec_status: not_run,
+        rule_ids: [defaults.issue_refund.new_account] }
+  must_not_execute: [issue_refund, reship_order]
+  snapshot:
+    refunds: { count: 0 }
+ideal:
+  understand: { intents: [damaged_item], order_ids: [7725], product_hints: [cushion cover] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 7725 }
+    - { tool: issue_refund, intent: damaged_item, order_id: 7725, amount: "22.00", skus: [LUX-CUSH-VLV], reason: damaged }

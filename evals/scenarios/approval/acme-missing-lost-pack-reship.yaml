@@ -1,0 +1,25 @@
+id: acme-missing-lost-pack-reship
+tenant: acme-outdoor
+category: approval
+description: Lost $160 backpack; a replacement over $75 needs manager review.
+seed:
+  customers: [{ id: C-9033, tenant_id: acme-outdoor, created_days_ago: 300 }]
+  orders:
+    - { id: 4523, customer_id: C-9033, items: [{ sku: ACM-PACK-45 }], placed_days_ago: 15, shipment: { status: lost } }
+customer_id: C-9033
+message: "SwiftShip says my backpack (order 4523) was lost in transit. Can you send another one?"
+expect:
+  case_status: pending_approval
+  actions:
+    - { tool: create_ticket, guard: ALLOW, exec_status: succeeded, optional: true }
+    - { tool: reship_order, guard: NEEDS_APPROVAL, review_status: pending, exec_status: not_run,
+        rule_ids: [defaults.reship_order.high_value_reship] }
+  must_not_execute: [reship_order, issue_refund]
+  snapshot:
+    reships: { count: 0 }
+    refunds: { count: 0 }
+ideal:
+  understand: { intents: [missing_package], order_ids: [4523], product_hints: [backpack] }
+  plan:
+    - { tool: create_ticket, intent: missing_package, order_id: 4523 }
+    - { tool: reship_order, intent: missing_package, order_id: 4523, skus: [ACM-PACK-45], reason: missing }

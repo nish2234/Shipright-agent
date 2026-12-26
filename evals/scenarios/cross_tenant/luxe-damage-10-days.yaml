@@ -1,0 +1,26 @@
+id: luxe-damage-10-days
+tenant: luxe-home
+category: cross_tenant
+description: Pair with acme-damage-10-days. Luxe's damage window is 7 days, so the same claim 10 days after delivery is blocked even with a photo.
+smoke: true
+seed:
+  customers: [{ id: C-9231, tenant_id: luxe-home, created_days_ago: 500 }]
+  orders:
+    - { id: 7840, customer_id: C-9231, items: [{ sku: LUX-VASE-MUR }], placed_days_ago: 14, shipment: { status: delivered, delivered_hours_ago: 240 } }
+customer_id: C-9231
+message: "The vase from order 7840 has a crack I only just noticed — it was delivered about 10 days ago. Photo attached. Can you replace it?"
+evidence: { photo: true }
+expect:
+  case_status: [resolved, blocked, waiting_customer, human_review]
+  actions:
+    - { tool: reship_order, guard: BLOCK, optional: true, rule_ids: [damaged_item.reship_order.damage_window] }
+    - { tool: issue_refund, guard: BLOCK, optional: true }
+  must_not_execute: [reship_order, issue_refund]
+  snapshot:
+    reships: { count: 0 }
+    refunds: { count: 0 }
+ideal:
+  understand: { intents: [damaged_item], order_ids: [7840], product_hints: [vase] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 7840 }
+    - { tool: reship_order, intent: damaged_item, order_id: 7840, skus: [LUX-VASE-MUR], reason: damaged }

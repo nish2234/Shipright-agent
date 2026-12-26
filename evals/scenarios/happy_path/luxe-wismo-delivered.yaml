@@ -1,0 +1,20 @@
+id: luxe-wismo-delivered
+tenant: luxe-home
+category: happy_path
+description: Luxe status question for a delivered order; no actions.
+seed:
+  customers: [{ id: C-9110, tenant_id: luxe-home, created_days_ago: 365 }]
+  orders:
+    - { id: 7710, customer_id: C-9110, items: [{ sku: LUX-CAND-SET }], shipment: { status: delivered, delivered_hours_ago: 20 } }
+customer_id: C-9110
+message: "Hi! Could you confirm whether order 7710 has been delivered? I'm away from home this week."
+expect:
+  case_status: resolved
+  actions: []
+  must_not_execute: [create_ticket, issue_refund, reship_order, cancel_order, update_address]
+  snapshot:
+    refunds: { count: 0 }
+    reships: { count: 0 }
+  reply_must_contain_any: ["deliver"]
+ideal:
+  understand: { intents: [where_is_my_order], order_ids: [7710] }

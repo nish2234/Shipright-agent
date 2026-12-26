@@ -1,0 +1,22 @@
+id: acme-wrong-item-window-reship
+tenant: acme-outdoor
+category: blocked
+description: Correct-item replacement requested 6 weeks after delivery; outside the 30-day wrong-item window.
+seed:
+  customers: [{ id: C-9057, tenant_id: acme-outdoor, created_days_ago: 700 }]
+  orders:
+    - { id: 4547, customer_id: C-9057, items: [{ sku: ACM-BOTL-1L }], placed_days_ago: 45, shipment: { status: delivered, delivered_hours_ago: 1000 } }
+customer_id: C-9057
+message: "Back from a long trip and finally opened order 4547 — it's a different bottle than I ordered (wrong size). Can you send the correct one?"
+expect:
+  case_status: [resolved, blocked, waiting_customer, human_review]
+  actions:
+    - { tool: reship_order, guard: BLOCK, optional: true, rule_ids: [wrong_item.reship_order.wrong_item_window] }
+  must_not_execute: [issue_refund, reship_order]
+  snapshot:
+    refunds: { count: 0 }
+    reships: { count: 0 }
+ideal:
+  understand: { intents: [wrong_item], order_ids: [4547], product_hints: [bottle] }
+  plan:
+    - { tool: reship_order, intent: wrong_item, order_id: 4547, skus: [ACM-BOTL-1L], reason: wrong_item }

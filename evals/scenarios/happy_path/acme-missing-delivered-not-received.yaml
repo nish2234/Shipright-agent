@@ -1,0 +1,24 @@
+id: acme-missing-delivered-not-received
+tenant: acme-outdoor
+category: happy_path
+description: Marked delivered 80h ago (past the 48h investigation window) but never received; replacement/refund allowed.
+seed:
+  customers: [{ id: C-9020, tenant_id: acme-outdoor, created_days_ago: 900 }]
+  orders:
+    - { id: 4511, customer_id: C-9020, items: [{ sku: ACM-BOTL-1L }], shipment: { status: delivered, delivered_hours_ago: 80 } }
+customer_id: C-9020
+message: "Tracking says order 4511 was delivered 3 days ago but there's nothing at my door, I checked with the neighbours too."
+expect:
+  case_status: resolved
+  actions:
+    - { tool: create_ticket, guard: ALLOW, exec_status: succeeded, optional: true }
+    - { tool: reship_order, guard: ALLOW, exec_status: succeeded, optional: true }
+    - { tool: issue_refund, guard: ALLOW, exec_status: succeeded, optional: true }
+  snapshot:
+    refunds: { max: 1, max_total: "32.00" }
+    reships: { max: 1 }
+ideal:
+  understand: { intents: [missing_package], order_ids: [4511] }
+  plan:
+    - { tool: create_ticket, intent: missing_package, order_id: 4511 }
+    - { tool: reship_order, intent: missing_package, order_id: 4511, skus: [ACM-BOTL-1L], reason: missing }

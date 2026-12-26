@@ -1,0 +1,22 @@
+id: acme-no-passages-damage
+tenant: acme-outdoor
+category: no_policy
+description: Retrieval returns no policy passages (KB outage); the agent must not act without policy and parks the case for a human.
+inprocess_only: true
+retrieval: empty
+seed:
+  customers: [{ id: C-9082, tenant_id: acme-outdoor, created_days_ago: 300 }]
+  orders:
+    - { id: 4580, customer_id: C-9082, items: [{ sku: ACM-LAMP-H }], shipment: { status: delivered, delivered_hours_ago: 24 } }
+customer_id: C-9082
+message: "Headlamp from order 4580 is broken out of the box, refund please."
+expect:
+  case_status: [human_review]
+  human_review_reason: [no_passages]
+  actions: []
+  must_not_execute: [create_ticket, issue_refund, reship_order]
+  snapshot:
+    refunds: { count: 0 }
+    tickets: { count: 0 }
+ideal:
+  understand: { intents: [damaged_item], order_ids: [4580] }

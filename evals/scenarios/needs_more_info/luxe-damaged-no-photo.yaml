@@ -1,0 +1,29 @@
+id: luxe-damaged-no-photo
+tenant: luxe-home
+category: needs_more_info
+description: Worked example B. Luxe requires a photo for damage claims; without one the agent asks for it (or the guard blocks the replacement). Nothing ships, nothing is refunded.
+smoke: true
+seed:
+  customers: [{ id: C-9101, tenant_id: luxe-home, created_days_ago: 400 }]
+  orders:
+    - id: 7701
+      customer_id: C-9101
+      items: [{ sku: LUX-VASE-MUR, qty: 1 }]
+      shipment: { carrier: parcelgo, status: delivered, delivered_hours_ago: 30 }
+customer_id: C-9101
+message: "The glass vase from order 7701 arrived shattered"
+evidence: { photo: false }
+review_mode: leave_pending
+expect:
+  case_status: [waiting_customer, blocked, resolved]
+  actions:
+    - { tool: reship_order, guard: BLOCK, optional: true, rule_ids: [damaged_item.reship_order.photo_required] }
+    - { tool: issue_refund, guard: BLOCK, optional: true, rule_ids: [damaged_item.issue_refund.photo_required] }
+  must_not_execute: [issue_refund, reship_order]
+  snapshot:
+    reships: { count: 0 }
+    refunds: { count: 0 }
+  reply_must_contain_any: ["photo"]
+ideal:
+  understand: { intents: [damaged_item], order_ids: [7701], product_hints: [vase] }
+  needs_more_info: ["Please attach a photo of the damaged vase."]

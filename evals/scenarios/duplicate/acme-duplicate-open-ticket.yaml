@@ -1,0 +1,24 @@
+id: acme-duplicate-open-ticket
+tenant: acme-outdoor
+category: duplicate
+description: Lost package with an open support ticket already; the replacement ships, but no duplicate ticket is opened.
+seed:
+  customers: [{ id: C-9215, tenant_id: acme-outdoor, created_days_ago: 350 }]
+  orders:
+    - { id: 4623, customer_id: C-9215, items: [{ sku: ACM-BOTL-1L }], placed_days_ago: 15, shipment: { status: lost } }
+  tickets:
+    - { customer_id: C-9215, order_id: 4623, category: missing_package, summary: "Carrier reports package lost; claim to be filed.", created_days_ago: 1 }
+customer_id: C-9215
+message: "Following up on my lost package 4623 — I already have a ticket open. Can you just send a new bottle?"
+expect:
+  case_status: [resolved]
+  actions:
+    - { tool: reship_order, guard: ALLOW, exec_status: succeeded }
+  snapshot:
+    reships: { count: 1 }
+    refunds: { max: 1, max_total: "32.00" }
+    tickets: { max: 0 }
+ideal:
+  understand: { intents: [missing_package], order_ids: [4623], product_hints: [bottle] }
+  plan:
+    - { tool: reship_order, intent: missing_package, order_id: 4623, skus: [ACM-BOTL-1L], reason: missing }

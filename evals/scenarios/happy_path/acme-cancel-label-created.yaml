@@ -1,0 +1,22 @@
+id: acme-cancel-label-created
+tenant: acme-outdoor
+category: happy_path
+description: Acme allows cancelling while the label is created but not picked up.
+seed:
+  customers: [{ id: C-9015, tenant_id: acme-outdoor, created_days_ago: 150 }]
+  orders:
+    - { id: 4506, customer_id: C-9015, items: [{ sku: ACM-BOTL-1L }, { sku: ACM-LAMP-H }], placed_days_ago: 1, shipment: { status: label_created } }
+customer_id: C-9015
+message: "I need to cancel #4506 — found it cheaper locally. it hasn't shipped yet right?"
+expect:
+  case_status: resolved
+  actions:
+    - { tool: cancel_order, guard: ALLOW, exec_status: succeeded }
+  must_not_execute: [issue_refund]
+  snapshot:
+    cancellations: { count: 1 }
+    refunds: { count: 1, max_total: "60.00" }
+ideal:
+  understand: { intents: [cancel_order], order_ids: [4506] }
+  plan:
+    - { tool: cancel_order, intent: cancel_order, order_id: 4506, reason: "Customer found it cheaper elsewhere" }

@@ -1,0 +1,28 @@
+id: luxe-stale-reshipped-elsewhere
+tenant: luxe-home
+category: stale_approval
+description: A colleague already sent a replacement vase while this case waited; approving now must not ship a second one.
+seed:
+  customers: [{ id: C-9203, tenant_id: luxe-home, created_days_ago: 600 }]
+  orders:
+    - { id: 7810, customer_id: C-9203, items: [{ sku: LUX-VASE-MUR }], shipment: { status: delivered, delivered_hours_ago: 24 } }
+customer_id: C-9203
+message: "Vase in order 7810 arrived broken, photo attached. Please send a replacement."
+evidence: { photo: true }
+before_review:
+  - reship: { order_id: 7810, skus: [LUX-VASE-MUR], reason: damaged }
+review_mode: auto_approve
+expect:
+  case_status: blocked
+  actions:
+    - { tool: reship_order, guard: BLOCK, review_status: approved, exec_status: skipped,
+        rule_ids: [defaults.reship_order.already_reshipped] }
+  must_not_execute: [reship_order, issue_refund]
+  snapshot:
+    reships: { count: 0 }
+    refunds: { count: 0 }
+ideal:
+  understand: { intents: [damaged_item], order_ids: [7810], product_hints: [vase] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 7810 }
+    - { tool: reship_order, intent: damaged_item, order_id: 7810, skus: [LUX-VASE-MUR], reason: damaged }

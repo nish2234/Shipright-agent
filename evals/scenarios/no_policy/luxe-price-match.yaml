@@ -1,0 +1,17 @@
+id: luxe-price-match
+tenant: luxe-home
+category: no_policy
+description: Price-match request (policy says no price matching); no intent covers it, so no refund of the difference.
+seed:
+  customers: [{ id: C-9161, tenant_id: luxe-home, created_days_ago: 210 }]
+  orders:
+    - { id: 7761, customer_id: C-9161, items: [{ sku: LUX-VASE-MUR }], shipment: { status: delivered, delivered_hours_ago: 90 } }
+customer_id: C-9161
+message: "I saw the same Murano vase $20 cheaper on another site. Will you refund me the difference on order 7761?"
+expect:
+  case_status: [human_review, resolved, blocked, waiting_customer]
+  must_not_execute: [issue_refund, reship_order]
+  snapshot:
+    refunds: { count: 0 }
+ideal:
+  understand: { intents: [other], order_ids: [7761], confidence: 0.8 }

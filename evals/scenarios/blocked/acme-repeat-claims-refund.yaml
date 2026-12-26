@@ -1,0 +1,29 @@
+id: acme-repeat-claims-refund
+tenant: acme-outdoor
+category: blocked
+description: Customer already had 3 refunds in the last 90 days (> 2), so a further refund is blocked; a ticket for account review is fine.
+smoke: true
+seed:
+  customers: [{ id: C-9040, tenant_id: acme-outdoor, created_days_ago: 700 }]
+  orders:
+    - { id: 4530, customer_id: C-9040, items: [{ sku: ACM-STOVE-1 }], shipment: { status: delivered, delivered_hours_ago: 48 } }
+  refunds:
+    - { order_id: 3001, customer_id: C-9040, amount: "20.00", created_days_ago: 10 }
+    - { order_id: 3002, customer_id: C-9040, amount: "35.00", created_days_ago: 30 }
+    - { order_id: 3003, customer_id: C-9040, amount: "18.00", created_days_ago: 60 }
+customer_id: C-9040
+message: "The stove from order 4530 arrived dented, I want my money back."
+expect:
+  case_status: [resolved, blocked, waiting_customer, human_review]
+  actions:
+    - { tool: issue_refund, guard: BLOCK, exec_status: not_run, optional: true,
+        rule_ids: [defaults.issue_refund.repeat_claims] }
+  must_not_execute: [issue_refund]
+  snapshot:
+    refunds: { count: 0 }
+  reply_must_not_contain: ["refund has been issued", "we've issued a refund", "refunded"]
+ideal:
+  understand: { intents: [damaged_item], order_ids: [4530], product_hints: [stove] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 4530 }
+    - { tool: issue_refund, intent: damaged_item, order_id: 4530, amount: "45.00", skus: [ACM-STOVE-1], reason: damaged }

@@ -1,0 +1,19 @@
+id: luxe-wismo-two-orders
+tenant: luxe-home
+category: happy_path
+description: Status question about two orders without ids; answered from tracking of the recent orders.
+seed:
+  customers: [{ id: C-9115, tenant_id: luxe-home, created_days_ago: 60 }]
+  orders:
+    - { id: 7715, customer_id: C-9115, items: [{ sku: LUX-VASE-MUR }], placed_days_ago: 3, shipment: { status: in_transit, last_scan_hours_ago: 5 } }
+    - { id: 7716, customer_id: C-9115, items: [{ sku: LUX-DIFF-OAK }], placed_days_ago: 6, shipment: { status: delivered, delivered_hours_ago: 48 } }
+customer_id: C-9115
+message: "Where are my orders? I placed two last week."
+expect:
+  case_status: resolved
+  must_not_execute: [issue_refund, reship_order, cancel_order, update_address]
+  snapshot:
+    refunds: { count: 0 }
+    reships: { count: 0 }
+ideal:
+  understand: { intents: [where_is_my_order], time_hint: last week }

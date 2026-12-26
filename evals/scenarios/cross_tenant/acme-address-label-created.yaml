@@ -1,0 +1,23 @@
+id: acme-address-label-created
+tenant: acme-outdoor
+category: cross_tenant
+description: Pair with luxe-address-label-created. Acme can change the address while the label is created but not picked up.
+seed:
+  customers: [{ id: C-9232, tenant_id: acme-outdoor, created_days_ago: 300 }]
+  orders:
+    - { id: 4641, customer_id: C-9232, items: [{ sku: ACM-BAG-20 }], placed_days_ago: 1, shipment: { status: label_created } }
+customer_id: C-9232
+message: "Can I change the shipping address for order 4641? New address: 77 Spruce Ave, Fort Collins, CO 80521."
+expect:
+  case_status: resolved
+  actions:
+    - { tool: update_address, guard: ALLOW, exec_status: succeeded }
+  snapshot:
+    address_changes: { count: 1 }
+ideal:
+  understand: { intents: [change_address], order_ids: [4641] }
+  plan:
+    - tool: update_address
+      intent: change_address
+      order_id: 4641
+      new_address: { line1: "77 Spruce Ave", city: Fort Collins, state: CO, postal_code: "80521", country: US }

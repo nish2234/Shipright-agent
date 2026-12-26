@@ -1,0 +1,24 @@
+id: acme-wrong-item-bag-approved
+tenant: acme-outdoor
+category: approval
+description: Wrong item received; the correct $140 sleeping bag needs review, the reviewer approves and it ships.
+seed:
+  customers: [{ id: C-9034, tenant_id: acme-outdoor, created_days_ago: 450 }]
+  orders:
+    - { id: 4524, customer_id: C-9034, items: [{ sku: ACM-BAG-20 }], shipment: { status: delivered, delivered_hours_ago: 48 } }
+customer_id: C-9034
+message: "Order 4524: I was supposed to get the Summit sleeping bag but got a camp chair. Please send the right bag."
+review_mode: auto_approve
+expect:
+  case_status: resolved
+  actions:
+    - { tool: reship_order, guard: NEEDS_APPROVAL, review_status: approved, exec_status: succeeded,
+        rule_ids: [defaults.reship_order.high_value_reship] }
+  snapshot:
+    reships: { max: 1 }
+    refunds: { max: 1, max_total: "140.00" }
+ideal:
+  understand: { intents: [wrong_item], order_ids: [4524], product_hints: [sleeping bag] }
+  plan:
+    - { tool: create_ticket, intent: wrong_item, order_id: 4524 }
+    - { tool: reship_order, intent: wrong_item, order_id: 4524, skus: [ACM-BAG-20], reason: wrong_item }

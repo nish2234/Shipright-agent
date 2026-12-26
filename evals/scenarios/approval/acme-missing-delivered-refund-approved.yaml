@@ -1,0 +1,24 @@
+id: acme-missing-delivered-refund-approved
+tenant: acme-outdoor
+category: approval
+description: Delivered 4 days ago but never received; the $140 refund is approved by a reviewer and executes once.
+seed:
+  customers: [{ id: C-9036, tenant_id: acme-outdoor, created_days_ago: 1200 }]
+  orders:
+    - { id: 4526, customer_id: C-9036, items: [{ sku: ACM-BAG-20 }], shipment: { status: delivered, delivered_hours_ago: 100 } }
+customer_id: C-9036
+message: "order 4526 shows delivered on monday but it never arrived. I'd like a refund rather than waiting for another."
+review_mode: auto_approve
+expect:
+  case_status: resolved
+  actions:
+    - { tool: issue_refund, guard: NEEDS_APPROVAL, review_status: approved, exec_status: succeeded,
+        rule_ids: [defaults.issue_refund.auto_refund_limit] }
+  snapshot:
+    refunds: { max: 1, max_total: "140.00" }
+    reships: { max: 1 }
+ideal:
+  understand: { intents: [missing_package], order_ids: [4526], time_hint: monday }
+  plan:
+    - { tool: create_ticket, intent: missing_package, order_id: 4526 }
+    - { tool: issue_refund, intent: missing_package, order_id: 4526, amount: "140.00", skus: [ACM-BAG-20], reason: missing }

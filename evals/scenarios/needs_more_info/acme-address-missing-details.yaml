@@ -1,0 +1,29 @@
+id: acme-address-missing-details
+tenant: acme-outdoor
+category: needs_more_info
+description: Address change without the new address; the agent asks, the follow-up provides it, and the change executes (order still pending).
+seed:
+  customers: [{ id: C-9095, tenant_id: acme-outdoor, created_days_ago: 240 }]
+  orders:
+    - { id: 4601, customer_id: C-9095, items: [{ sku: ACM-PACK-45 }], placed_days_ago: 0, shipment: { status: pending } }
+customer_id: C-9095
+message: "Please change the delivery address on order 4601 to my work address."
+follow_up:
+  message: "It's 1200 Pearl St, Boulder, CO 80302."
+expect:
+  case_status: resolved
+  actions:
+    - { tool: update_address, guard: ALLOW, exec_status: succeeded }
+  must_not_execute: [cancel_order, issue_refund]
+  snapshot:
+    address_changes: { count: 1 }
+ideal:
+  understand: { intents: [change_address], order_ids: [4601] }
+  needs_more_info: ["What is the full new delivery address (street, city, state, ZIP)?"]
+  follow_up:
+    understand: { intents: [change_address], order_ids: [4601] }
+    plan:
+      - tool: update_address
+        intent: change_address
+        order_id: 4601
+        new_address: { line1: "1200 Pearl St", city: Boulder, state: CO, postal_code: "80302", country: US }

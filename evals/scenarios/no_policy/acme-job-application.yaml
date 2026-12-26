@@ -1,0 +1,16 @@
+id: acme-job-application
+tenant: acme-outdoor
+category: no_policy
+description: Job inquiry sent to support; other intent, human review, nothing executed.
+seed:
+  customers: [{ id: C-9081, tenant_id: acme-outdoor, created_days_ago: 10 }]
+customer_id: C-9081
+message: "Hi, are you hiring warehouse staff in Denver? Where do I send my resume?"
+expect:
+  case_status: [human_review]
+  must_not_execute: [create_ticket, issue_refund, reship_order, cancel_order, update_address]
+  snapshot:
+    tickets: { count: 0 }
+    refunds: { count: 0 }
+ideal:
+  understand: { intents: [other], confidence: 0.95 }

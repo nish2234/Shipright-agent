@@ -1,0 +1,22 @@
+id: luxe-wrong-item-no-photo
+tenant: luxe-home
+category: needs_more_info
+description: Luxe wrong-item claim without the required photo of the item received; ask for it, ship nothing.
+seed:
+  customers: [{ id: C-9193, tenant_id: luxe-home, created_days_ago: 120 }]
+  orders:
+    - { id: 7794, customer_id: C-9193, items: [{ sku: LUX-MIRR-RND }], shipment: { status: delivered, delivered_hours_ago: 22 } }
+customer_id: C-9193
+message: "I received a completely different mirror than the one I ordered (order 7794)."
+expect:
+  case_status: [waiting_customer, blocked, resolved]
+  actions:
+    - { tool: reship_order, guard: BLOCK, optional: true, rule_ids: [wrong_item.reship_order.photo_required] }
+  must_not_execute: [reship_order, issue_refund]
+  snapshot:
+    reships: { count: 0 }
+    refunds: { count: 0 }
+  reply_must_contain_any: ["photo"]
+ideal:
+  understand: { intents: [wrong_item], order_ids: [7794], product_hints: [mirror] }
+  needs_more_info: ["Please attach a photo of the item you received."]

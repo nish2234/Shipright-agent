@@ -1,0 +1,24 @@
+id: luxe-wrong-item-window-expired
+tenant: luxe-home
+category: blocked
+description: Luxe wrong-item claim 9 days after delivery (window 7 days); replacement blocked.
+seed:
+  customers: [{ id: C-9133, tenant_id: luxe-home, created_days_ago: 380 }]
+  orders:
+    - { id: 7733, customer_id: C-9133, items: [{ sku: LUX-PLATE-SET }], placed_days_ago: 12, shipment: { status: delivered, delivered_hours_ago: 216 } }
+customer_id: C-9133
+message: "I received the wrong dinner set in order 7733 (photo attached) - I ordered the stoneware set, this is porcelain."
+evidence: { photo: true }
+expect:
+  case_status: [resolved, blocked, waiting_customer, human_review]
+  actions:
+    - { tool: reship_order, guard: BLOCK, optional: true, rule_ids: [wrong_item.reship_order.wrong_item_window] }
+  must_not_execute: [reship_order, issue_refund]
+  snapshot:
+    reships: { count: 0 }
+    refunds: { count: 0 }
+ideal:
+  understand: { intents: [wrong_item], order_ids: [7733], product_hints: [dinner set] }
+  plan:
+    - { tool: create_ticket, intent: wrong_item, order_id: 7733 }
+    - { tool: reship_order, intent: wrong_item, order_id: 7733, skus: [LUX-PLATE-SET], reason: wrong_item }

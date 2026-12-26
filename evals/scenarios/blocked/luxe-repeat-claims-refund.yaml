@@ -1,0 +1,28 @@
+id: luxe-repeat-claims-refund
+tenant: luxe-home
+category: blocked
+description: Luxe blocks refunds after more than 1 refund in 180 days; this customer had 2.
+seed:
+  customers: [{ id: C-9131, tenant_id: luxe-home, created_days_ago: 900 }]
+  orders:
+    - { id: 7731, customer_id: C-9131, items: [{ sku: LUX-CUSH-VLV }], shipment: { status: delivered, delivered_hours_ago: 30 } }
+  refunds:
+    - { order_id: 3101, customer_id: C-9131, amount: "48.00", created_days_ago: 30 }
+    - { order_id: 3102, customer_id: C-9131, amount: "36.00", created_days_ago: 100 }
+  inventory: [{ sku: LUX-CUSH-VLV, stock: 0 }]
+customer_id: C-9131
+message: "Cushion cover in order 7731 arrived torn (photo attached) — refund please."
+evidence: { photo: true }
+expect:
+  case_status: [resolved, blocked, waiting_customer, human_review]
+  actions:
+    - { tool: issue_refund, guard: BLOCK, optional: true, rule_ids: [defaults.issue_refund.repeat_claims] }
+  must_not_execute: [issue_refund, reship_order]
+  snapshot:
+    refunds: { count: 0 }
+    reships: { count: 0 }
+ideal:
+  understand: { intents: [damaged_item], order_ids: [7731], product_hints: [cushion cover] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 7731 }
+    - { tool: issue_refund, intent: damaged_item, order_id: 7731, amount: "22.00", skus: [LUX-CUSH-VLV], reason: damaged }

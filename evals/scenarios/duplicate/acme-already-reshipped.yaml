@@ -1,0 +1,25 @@
+id: acme-already-reshipped
+tenant: acme-outdoor
+category: duplicate
+description: A replacement was already sent for this order; a second replacement is blocked (one replacement per order).
+seed:
+  customers: [{ id: C-9212, tenant_id: acme-outdoor, created_days_ago: 600 }]
+  orders:
+    - { id: 4622, customer_id: C-9212, items: [{ sku: ACM-CHAIR }], placed_days_ago: 12, shipment: { status: delivered, delivered_hours_ago: 96 } }
+  reships:
+    - { order_id: 4622, reason: damaged, created_days_ago: 2 }
+customer_id: C-9212
+message: "Can I get another replacement? The chair from order 4622 broke again."
+expect:
+  case_status: [resolved, blocked, waiting_customer, human_review, pending_approval]
+  actions:
+    - { tool: reship_order, guard: BLOCK, optional: true, rule_ids: [defaults.reship_order.already_reshipped] }
+  must_not_execute: [reship_order]
+  snapshot:
+    reships: { count: 0 }
+    refunds: { count: 0 }
+ideal:
+  understand: { intents: [damaged_item], order_ids: [4622], product_hints: [chair] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 4622 }
+    - { tool: reship_order, intent: damaged_item, order_id: 4622, skus: [ACM-CHAIR], reason: damaged }

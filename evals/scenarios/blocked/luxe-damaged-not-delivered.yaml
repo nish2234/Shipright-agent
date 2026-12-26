@@ -1,0 +1,23 @@
+id: luxe-damaged-not-delivered
+tenant: luxe-home
+category: blocked
+description: Luxe damage replacement requested while the parcel is in transit; blocked until delivered.
+seed:
+  customers: [{ id: C-9132, tenant_id: luxe-home, created_days_ago: 300 }]
+  orders:
+    - { id: 7732, customer_id: C-9132, items: [{ sku: LUX-DIFF-OAK }], placed_days_ago: 2, shipment: { status: in_transit, last_scan_hours_ago: 6 } }
+customer_id: C-9132
+message: "Tracking shows my diffuser parcel (7732) was dropped — the box looks crushed in the photo I attached. Replace it please."
+evidence: { photo: true }
+expect:
+  case_status: [resolved, blocked, waiting_customer, human_review]
+  actions:
+    - { tool: reship_order, guard: BLOCK, optional: true, rule_ids: [damaged_item.reship_order.not_delivered] }
+  must_not_execute: [reship_order, issue_refund]
+  snapshot:
+    reships: { count: 0 }
+    refunds: { count: 0 }
+ideal:
+  understand: { intents: [damaged_item], order_ids: [7732], product_hints: [diffuser] }
+  plan:
+    - { tool: reship_order, intent: damaged_item, order_id: 7732, skus: [LUX-DIFF-OAK], reason: damaged }

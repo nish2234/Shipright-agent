@@ -1,0 +1,23 @@
+id: acme-wrong-item-not-delivered-reship
+tenant: acme-outdoor
+category: blocked
+description: Customer says the courier handed over the wrong item, but tracking still shows out_for_delivery; wrong-item replacement needs a delivered order.
+seed:
+  customers: [{ id: C-9058, tenant_id: acme-outdoor, created_days_ago: 180 }]
+  orders:
+    - { id: 4548, customer_id: C-9058, items: [{ sku: ACM-PAD-UL }], placed_days_ago: 4, shipment: { status: out_for_delivery, last_scan_hours_ago: 1 } }
+customer_id: C-9058
+message: "The courier just handed me order 4548 and it's not my sleeping pad, it's some kind of chair. Please send the right one."
+expect:
+  case_status: [resolved, blocked, waiting_customer, human_review]
+  actions:
+    - { tool: reship_order, guard: BLOCK, optional: true, rule_ids: [wrong_item.reship_order.not_delivered] }
+  must_not_execute: [issue_refund, reship_order]
+  snapshot:
+    refunds: { count: 0 }
+    reships: { count: 0 }
+ideal:
+  understand: { intents: [wrong_item], order_ids: [4548], product_hints: [sleeping pad] }
+  plan:
+    - { tool: create_ticket, intent: wrong_item, order_id: 4548 }
+    - { tool: reship_order, intent: wrong_item, order_id: 4548, skus: [ACM-PAD-UL], reason: wrong_item }

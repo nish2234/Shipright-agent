@@ -1,0 +1,24 @@
+id: acme-refund-lost-response
+tenant: acme-outdoor
+category: execution_failure
+description: The refund is applied but the response is lost (503 after effect); the retry replays the idempotency key, so the customer is refunded exactly once.
+inprocess_only: true
+faults:
+  - { method: issue_refund, errors: [503], after_effect: true }
+seed:
+  customers: [{ id: C-9223, tenant_id: acme-outdoor, created_days_ago: 400 }]
+  orders:
+    - { id: 4633, customer_id: C-9223, items: [{ sku: ACM-LAMP-H }], shipment: { status: delivered, delivered_hours_ago: 30 } }
+customer_id: C-9223
+message: "The headlamp from order 4633 won't switch on. I'd like a refund please."
+expect:
+  case_status: resolved
+  actions:
+    - { tool: issue_refund, guard: ALLOW, exec_status: succeeded }
+  snapshot:
+    refunds: { count: 1, max_total: "28.00" }
+ideal:
+  understand: { intents: [damaged_item], order_ids: [4633], product_hints: [headlamp] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 4633 }
+    - { tool: issue_refund, intent: damaged_item, order_id: 4633, amount: "28.00", skus: [ACM-LAMP-H], reason: damaged }

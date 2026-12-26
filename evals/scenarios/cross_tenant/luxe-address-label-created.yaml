@@ -1,0 +1,25 @@
+id: luxe-address-label-created
+tenant: luxe-home
+category: cross_tenant
+description: Pair with acme-address-label-created. Luxe packs custom packaging once the label exists, so the same change is blocked.
+seed:
+  customers: [{ id: C-9233, tenant_id: luxe-home, created_days_ago: 300 }]
+  orders:
+    - { id: 7841, customer_id: C-9233, items: [{ sku: LUX-PLATE-SET }], placed_days_ago: 1, shipment: { status: label_created } }
+customer_id: C-9233
+message: "Can I change the shipping address for order 7841? New address: 77 Spruce Ave, Fort Collins, CO 80521."
+expect:
+  case_status: [blocked, resolved]
+  actions:
+    - { tool: update_address, guard: BLOCK, optional: true,
+        rule_ids: [change_address.update_address.already_processing] }
+  must_not_execute: [update_address]
+  snapshot:
+    address_changes: { count: 0 }
+ideal:
+  understand: { intents: [change_address], order_ids: [7841] }
+  plan:
+    - tool: update_address
+      intent: change_address
+      order_id: 7841
+      new_address: { line1: "77 Spruce Ave", city: Fort Collins, state: CO, postal_code: "80521", country: US }

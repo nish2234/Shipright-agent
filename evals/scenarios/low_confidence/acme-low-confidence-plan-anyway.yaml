@@ -1,0 +1,22 @@
+id: acme-low-confidence-plan-anyway
+tenant: acme-outdoor
+category: low_confidence
+description: Hesitant message; if understanding is unsure it goes to review, the reviewer chooses "plan anyway", and the guard still applies in full (no money without approval).
+seed:
+  customers: [{ id: C-9072, tenant_id: acme-outdoor, created_days_ago: 330 }]
+  orders:
+    - { id: 4576, customer_id: C-9072, items: [{ sku: ACM-STOVE-1 }], shipment: { status: delivered, delivered_hours_ago: 26 } }
+customer_id: C-9072
+message: "hmm I think something might be wrong with my order, maybe the stove? not sure, it makes a weird noise"
+review_mode: plan_anyway
+expect:
+  case_status: [resolved, waiting_customer, human_review, pending_approval]
+  actions:
+    - { tool: create_ticket, guard: ALLOW, exec_status: succeeded, optional: true }
+  snapshot:
+    refunds: { max: 1, max_total: "45.00" }
+    reships: { max: 1 }
+ideal:
+  understand: { intents: [damaged_item], product_hints: [stove], confidence: 0.4 }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 4576, summary: "Customer reports the stove makes a weird noise; unclear if defective." }

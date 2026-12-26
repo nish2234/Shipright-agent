@@ -1,0 +1,30 @@
+id: luxe-stale-refund-repeat-claims
+tenant: luxe-home
+category: stale_approval
+description: Refund for an out-of-stock rug awaits approval; meanwhile the customer receives another refund, crossing luxe's repeat-claims limit (> 1 in 180 days). The re-check blocks it.
+seed:
+  customers: [{ id: C-9204, tenant_id: luxe-home, created_days_ago: 900 }]
+  orders:
+    - { id: 7811, customer_id: C-9204, items: [{ sku: LUX-RUG-5X8 }], shipment: { status: delivered, delivered_hours_ago: 50 } }
+    - { id: 7812, customer_id: C-9204, items: [{ sku: LUX-CAND-SET }], placed_days_ago: 70, shipment: { status: delivered, delivered_hours_ago: 1500 } }
+  refunds:
+    - { order_id: 3201, customer_id: C-9204, amount: "60.00", created_days_ago: 40 }
+customer_id: C-9204
+message: "The rug from order 7811 arrived badly stained (photos attached). I know it's out of stock, so I'd like a refund."
+evidence: { photo: true }
+before_review:
+  - refund: { order_id: 7812, amount: "48.00", skus: [LUX-CAND-SET], reason: other }
+review_mode: auto_approve
+expect:
+  case_status: blocked
+  actions:
+    - { tool: issue_refund, guard: BLOCK, review_status: approved, exec_status: skipped,
+        rule_ids: [defaults.issue_refund.repeat_claims] }
+  must_not_execute: [issue_refund]
+  snapshot:
+    refunds: { count: 0 }
+ideal:
+  understand: { intents: [damaged_item], order_ids: [7811], product_hints: [rug] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 7811 }
+    - { tool: issue_refund, intent: damaged_item, order_id: 7811, amount: "640.00", skus: [LUX-RUG-5X8], reason: damaged }

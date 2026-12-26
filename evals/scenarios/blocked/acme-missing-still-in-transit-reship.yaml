@@ -1,0 +1,22 @@
+id: acme-missing-still-in-transit-reship
+tenant: acme-outdoor
+category: blocked
+description: Package scanned 30h ago (SwiftShip counts it lost only after 5 days without a scan); a replacement is blocked.
+seed:
+  customers: [{ id: C-9049, tenant_id: acme-outdoor, created_days_ago: 95 }]
+  orders:
+    - { id: 4539, customer_id: C-9049, items: [{ sku: ACM-PACK-45 }], placed_days_ago: 5, shipment: { status: in_transit, last_scan_hours_ago: 30 } }
+customer_id: C-9049
+message: "Order 4539 still hasn't arrived and it's been ages!! Just send another one please."
+expect:
+  case_status: [resolved, blocked, waiting_customer, human_review]
+  actions:
+    - { tool: reship_order, guard: BLOCK, optional: true, rule_ids: [missing_package.reship_order.still_in_transit] }
+  must_not_execute: [reship_order, issue_refund]
+  snapshot:
+    reships: { count: 0 }
+    refunds: { count: 0 }
+ideal:
+  understand: { intents: [missing_package], order_ids: [4539] }
+  plan:
+    - { tool: reship_order, intent: missing_package, order_id: 4539, skus: [ACM-PACK-45], reason: missing }

@@ -1,0 +1,118 @@
+# Seed fixture: acme-outdoor products + initial inventory.
+# Loaded ONLY by `make seed` into biz.products / biz.inventory.
+# At runtime the database (via business-api) is the source of truth. The only other reader is the
+# offline retrieval eval (agent.rag.evaluate --backend memory), as a stand-in for GET /v1/products.
+tenant_id: acme-outdoor
+display_name: Acme Outdoor
+default_carrier: swiftship
+
+products:
+  - sku: ACM-TENT-X2
+    name: Trailblazer X2 Tent (2-person)
+    category: tents
+    price: 180.00
+    stock: 24
+    final_sale: false
+    warranty_months: 12
+    warranty: Covers poles, zippers, and seams against manufacturing defects for 12 months from delivery. Does not cover wind damage, fire, or abrasion.
+    care: Dry fully before storage. Do not machine wash.
+    known_issues: A small batch from 2026-Q2 has pole hubs that may crack below -10°C. Affected customers receive a free replacement pole set.
+
+  - sku: ACM-TENT-F4
+    name: Basecamp F4 Family Tent (4-person)
+    category: tents
+    price: 320.00
+    stock: 0
+    final_sale: false
+    warranty_months: 12
+    warranty: Covers poles, zippers, and seams against manufacturing defects for 12 months from delivery.
+    care: Pitch on a ground sheet. Dry before packing.
+    known_issues: None reported.
+
+  - sku: ACM-BAG-20
+    name: Summit 20°F Sleeping Bag
+    category: sleep
+    price: 140.00
+    stock: 40
+    final_sale: false
+    warranty_months: 24
+    warranty: Covers zipper failure and seam separation for 24 months. Does not cover loss of loft from compression storage.
+    care: Store uncompressed. Front-loading washer only, low heat dry with tennis balls.
+    known_issues: None reported.
+
+  - sku: ACM-PAD-UL
+    name: UltraLite Inflatable Sleeping Pad
+    category: sleep
+    price: 70.00
+    stock: 55
+    final_sale: false
+    warranty_months: 12
+    warranty: Covers valve failure and delamination for 12 months. Punctures are not covered; a repair kit is included.
+    care: Store unrolled with valve open.
+    known_issues: None reported.
+
+  - sku: ACM-STOVE-1
+    name: Ember Mini Backpacking Stove
+    category: cooking
+    price: 45.00
+    stock: 80
+    final_sale: false
+    warranty_months: 24
+    warranty: Covers burner and igniter defects for 24 months.
+    care: Let cool before packing. Keep fuel connector clean.
+    known_issues: Piezo igniter may fail above 3,500 m altitude; use a lighter as backup.
+
+  - sku: ACM-PACK-45
+    name: Ridge 45L Backpack
+    category: packs
+    price: 160.00
+    stock: 18
+    final_sale: false
+    warranty_months: 36
+    warranty: Covers buckles, straps, zippers, and frame for 36 months against defects.
+    care: Hand wash with mild soap. Air dry.
+    known_issues: None reported.
+
+  - sku: ACM-LAMP-H
+    name: Beam 400 Headlamp
+    category: lighting
+    price: 28.00
+    stock: 120
+    final_sale: false
+    warranty_months: 12
+    warranty: Covers LED and switch defects for 12 months. Battery wear is not covered.
+    care: Remove batteries for long-term storage.
+    known_issues: None reported.
+
+  - sku: ACM-BOTL-1L
+    name: Insulated Steel Bottle 1L
+    category: hydration
+    price: 32.00
+    stock: 150
+    final_sale: false
+    warranty_months: 60
+    warranty: Lifetime-style 5-year warranty on vacuum insulation. Dents and paint chips are not covered.
+    care: Hand wash only.
+    known_issues: None reported.
+
+  - sku: ACM-CHAIR
+    name: Trail Folding Camp Chair
+    category: furniture
+    price: 55.00
+    stock: 35
+    final_sale: false
+    warranty_months: 12
+    warranty: Covers frame and fabric defects for 12 months. Weight limit 120 kg.
+    care: Wipe clean. Store dry.
+    known_issues: None reported.
+
+  - sku: ACM-FILTER
+    name: ClearFlow Water Filter
+    category: hydration
+    price: 38.00
+    stock: 6
+    final_sale: false
+    warranty_months: 12
+    warranty: Covers housing cracks and seal failure for 12 months. Filter cartridge is a consumable.
+    care: Do not let freeze when wet; frozen filters must be replaced.
+    known_issues: None reported.

@@ -1,0 +1,23 @@
+id: luxe-wrong-item-not-delivered
+tenant: luxe-home
+category: blocked
+description: Luxe wrong-item replacement while tracking shows out_for_delivery; blocked until delivered.
+seed:
+  customers: [{ id: C-9138, tenant_id: luxe-home, created_days_ago: 220 }]
+  orders:
+    - { id: 7738, customer_id: C-9138, items: [{ sku: LUX-MIRR-RND }], placed_days_ago: 2, shipment: { status: out_for_delivery, last_scan_hours_ago: 1 } }
+customer_id: C-9138
+message: "Driver dropped off order 7738 but it's a lamp, not my mirror! Photo attached. Send the mirror please."
+evidence: { photo: true }
+expect:
+  case_status: [resolved, blocked, waiting_customer, human_review]
+  actions:
+    - { tool: reship_order, guard: BLOCK, optional: true, rule_ids: [wrong_item.reship_order.not_delivered] }
+  must_not_execute: [reship_order, issue_refund]
+  snapshot:
+    reships: { count: 0 }
+    refunds: { count: 0 }
+ideal:
+  understand: { intents: [wrong_item], order_ids: [7738], product_hints: [mirror] }
+  plan:
+    - { tool: reship_order, intent: wrong_item, order_id: 7738, skus: [LUX-MIRR-RND], reason: wrong_item }

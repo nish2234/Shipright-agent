@@ -1,0 +1,36 @@
+"""Lazy engine/session (importing the app never needs a database)."""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from functools import lru_cache
+
+from sqlalchemy import Engine, create_engine
+from sqlalchemy.orm import Session, sessionmaker
+
+from .config import get_settings
+
+
+@lru_cache
+def get_engine() -> Engine:
+    return create_engine(
+        get_settings().database_url, pool_pre_ping=True, pool_size=3, max_overflow=2, pool_recycle=1800
+    )
+
+
+@lru_cache
+def _session_factory() -> sessionmaker[Session]:
+    return sessionmaker(bind=get_engine(), expire_on_commit=False)
+
+
+def get_session() -> Iterator[Session]:
+    with _session_factory()() as session:
+        yield session
+
+
+def reset_engine() -> None:
+    if get_engine.cache_info().currsize:
+        get_engine().dispose()
+    get_engine.cache_clear()
+    _session_factory.cache_clear()
+    get_settings.cache_clear()

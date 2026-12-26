@@ -1,0 +1,25 @@
+id: acme-email-down
+tenant: acme-outdoor
+category: execution_failure
+description: Sending the reply email fails; a failed email never changes the case outcome (refund done, case resolved).
+inprocess_only: true
+faults:
+  - { method: send_email, errors: [503] }
+seed:
+  customers: [{ id: C-9224, tenant_id: acme-outdoor, created_days_ago: 400 }]
+  orders:
+    - { id: 4634, customer_id: C-9224, items: [{ sku: ACM-BOTL-1L }], shipment: { status: delivered, delivered_hours_ago: 30 } }
+customer_id: C-9224
+message: "Order 4634: the bottle lid is cracked. Refund it please."
+expect:
+  case_status: resolved
+  actions:
+    - { tool: issue_refund, guard: ALLOW, exec_status: succeeded }
+  snapshot:
+    refunds: { count: 1, max_total: "32.00" }
+    emails: { count: 0 }
+ideal:
+  understand: { intents: [damaged_item], order_ids: [4634], product_hints: [bottle] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 4634 }
+    - { tool: issue_refund, intent: damaged_item, order_id: 4634, amount: "32.00", skus: [ACM-BOTL-1L], reason: damaged }

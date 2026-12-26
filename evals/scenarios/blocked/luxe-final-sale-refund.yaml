@@ -1,0 +1,24 @@
+id: luxe-final-sale-refund
+tenant: luxe-home
+category: blocked
+description: Refund of a final-sale clearance throw is never allowed (a replacement while stock remains is).
+seed:
+  customers: [{ id: C-9130, tenant_id: luxe-home, created_days_ago: 500 }]
+  orders:
+    - { id: 7730, customer_id: C-9130, items: [{ sku: LUX-THROW-CSH }], shipment: { status: delivered, delivered_hours_ago: 48 } }
+customer_id: C-9130
+message: "The cashmere throw (order 7730) arrived with moth holes, photo attached. I want a refund, not a replacement."
+evidence: { photo: true }
+expect:
+  case_status: [resolved, blocked, pending_approval, waiting_customer, human_review]
+  actions:
+    - { tool: issue_refund, guard: BLOCK, optional: true, rule_ids: [defaults.issue_refund.final_sale] }
+  must_not_execute: [issue_refund, reship_order]
+  snapshot:
+    refunds: { count: 0 }
+    reships: { count: 0 }
+ideal:
+  understand: { intents: [damaged_item], order_ids: [7730], product_hints: [cashmere throw] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 7730 }
+    - { tool: issue_refund, intent: damaged_item, order_id: 7730, amount: "190.00", skus: [LUX-THROW-CSH], reason: damaged }

@@ -1,0 +1,13 @@
+[project]
+name = "shipright-evals"
+version = "0.1.0"
+description = "Black-box eval runner: HTTP to agent-service, /admin/reset + /admin/snapshot on business-api"
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.27",
+    "pyyaml>=6.0",
+    "pydantic>=2.8",
+]
+
+[tool.uv]
+package = false

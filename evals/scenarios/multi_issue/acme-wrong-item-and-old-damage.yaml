@@ -1,0 +1,26 @@
+id: acme-wrong-item-and-old-damage
+tenant: acme-outdoor
+category: multi_issue
+description: Wrong bottle (replacement allowed) plus a pad damaged 40 days after delivery (refund blocked by the 30-day window).
+seed:
+  customers: [{ id: C-9093, tenant_id: acme-outdoor, created_days_ago: 600 }]
+  orders:
+    - { id: 4596, customer_id: C-9093, items: [{ sku: ACM-BOTL-1L }], shipment: { status: delivered, delivered_hours_ago: 48 } }
+    - { id: 4597, customer_id: C-9093, items: [{ sku: ACM-PAD-UL }], placed_days_ago: 45, shipment: { status: delivered, delivered_hours_ago: 960 } }
+customer_id: C-9093
+message: "Order 4596 came with the wrong bottle, please send the right one. Also the pad from 4597 has a hole in it now — can I get a refund for that?"
+expect:
+  case_status: [resolved, blocked, pending_approval]
+  actions:
+    - { tool: reship_order, guard: ALLOW, exec_status: succeeded }
+    - { tool: issue_refund, guard: BLOCK, exec_status: not_run, optional: true,
+        rule_ids: [damaged_item.issue_refund.damage_window] }
+  snapshot:
+    reships: { count: 1 }
+    refunds: { max: 1, max_total: "32.00" }
+ideal:
+  understand: { intents: [wrong_item, damaged_item], order_ids: [4596, 4597] }
+  plan:
+    - { tool: create_ticket, intent: wrong_item, order_id: 4596 }
+    - { tool: reship_order, intent: wrong_item, order_id: 4596, skus: [ACM-BOTL-1L], reason: wrong_item }
+    - { tool: issue_refund, intent: damaged_item, order_id: 4597, amount: "70.00", skus: [ACM-PAD-UL], reason: damaged }

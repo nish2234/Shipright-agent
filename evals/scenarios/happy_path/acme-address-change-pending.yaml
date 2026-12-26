@@ -1,0 +1,26 @@
+id: acme-address-change-pending
+tenant: acme-outdoor
+category: happy_path
+description: Address change before carrier pickup is allowed and executed.
+seed:
+  customers: [{ id: C-9016, tenant_id: acme-outdoor, created_days_ago: 500 }]
+  orders:
+    - { id: 4507, customer_id: C-9016, items: [{ sku: ACM-PAD-UL }], placed_days_ago: 0, shipment: { status: pending } }
+customer_id: C-9016
+message: "Can you ship order 4507 to my office instead? 500 Market St, Suite 300, Denver, CO 80202."
+expect:
+  case_status: resolved
+  actions:
+    - { tool: update_address, guard: ALLOW, exec_status: succeeded }
+  must_not_execute: [issue_refund, reship_order, cancel_order]
+  snapshot:
+    address_changes: { count: 1 }
+    refunds: { count: 0 }
+  reply_must_contain_any: ["address"]
+ideal:
+  understand: { intents: [change_address], order_ids: [4507] }
+  plan:
+    - tool: update_address
+      intent: change_address
+      order_id: 4507
+      new_address: { line1: "500 Market St", line2: "Suite 300", city: Denver, state: CO, postal_code: "80202", country: US }

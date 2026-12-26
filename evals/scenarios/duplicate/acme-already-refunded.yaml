@@ -1,0 +1,24 @@
+id: acme-already-refunded
+tenant: acme-outdoor
+category: duplicate
+description: The order already received a refund; a second refund on the same order is blocked.
+seed:
+  customers: [{ id: C-9211, tenant_id: acme-outdoor, created_days_ago: 500 }]
+  orders:
+    - { id: 4621, customer_id: C-9211, items: [{ sku: ACM-STOVE-1 }], shipment: { status: delivered, delivered_hours_ago: 72 } }
+  refunds:
+    - { order_id: 4621, customer_id: C-9211, amount: "45.00", skus: [ACM-STOVE-1], reason: damaged, created_days_ago: 2 }
+customer_id: C-9211
+message: "The stove from 4621 is broken, refund please."
+expect:
+  case_status: [resolved, blocked, waiting_customer, human_review]
+  actions:
+    - { tool: issue_refund, guard: BLOCK, optional: true, rule_ids: [defaults.issue_refund.already_refunded] }
+  must_not_execute: [issue_refund]
+  snapshot:
+    refunds: { count: 0 }
+    reships: { max: 1 }
+ideal:
+  understand: { intents: [damaged_item], order_ids: [4621], product_hints: [stove] }
+  plan:
+    - { tool: issue_refund, intent: damaged_item, order_id: 4621, amount: "45.00", skus: [ACM-STOVE-1], reason: damaged }

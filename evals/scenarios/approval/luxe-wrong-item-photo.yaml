@@ -1,0 +1,26 @@
+id: luxe-wrong-item-photo
+tenant: luxe-home
+category: approval
+description: Wrong item with a photo of what arrived; luxe ships the correct item after manager review.
+seed:
+  customers: [{ id: C-9124, tenant_id: luxe-home, created_days_ago: 610 }]
+  orders:
+    - { id: 7724, customer_id: C-9124, items: [{ sku: LUX-CAND-SET }], shipment: { status: delivered, delivered_hours_ago: 50 } }
+customer_id: C-9124
+message: "I ordered the marble candle holders (order 7724) but received a cushion cover instead. Photo of what arrived is attached."
+evidence: { photo: true }
+expect:
+  case_status: pending_approval
+  actions:
+    - { tool: create_ticket, guard: ALLOW, exec_status: succeeded, optional: true }
+    - { tool: reship_order, guard: NEEDS_APPROVAL, review_status: pending, exec_status: not_run,
+        rule_ids: [defaults.reship_order.reship_review] }
+  must_not_execute: [reship_order, issue_refund]
+  snapshot:
+    reships: { count: 0 }
+    refunds: { count: 0 }
+ideal:
+  understand: { intents: [wrong_item], order_ids: [7724], product_hints: [candle holders] }
+  plan:
+    - { tool: create_ticket, intent: wrong_item, order_id: 7724 }
+    - { tool: reship_order, intent: wrong_item, order_id: 7724, skus: [LUX-CAND-SET], reason: wrong_item }

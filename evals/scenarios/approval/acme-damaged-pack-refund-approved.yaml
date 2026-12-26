@@ -1,0 +1,25 @@
+id: acme-damaged-pack-refund-approved
+tenant: acme-outdoor
+category: approval
+description: $160 refund needs a manager; the reviewer approves, the guard re-checks fresh facts, and the refund executes.
+seed:
+  customers: [{ id: C-9030, tenant_id: acme-outdoor, created_days_ago: 540 }]
+  orders:
+    - { id: 4520, customer_id: C-9030, items: [{ sku: ACM-PACK-45 }], shipment: { status: delivered, delivered_hours_ago: 72 } }
+customer_id: C-9030
+message: "The zipper on my new Ridge 45L backpack (order 4520) ripped off the first time I opened it. I'd like a refund."
+review_mode: auto_approve
+expect:
+  case_status: resolved
+  actions:
+    - { tool: issue_refund, guard: NEEDS_APPROVAL, review_status: approved, exec_status: succeeded,
+        rule_ids: [defaults.issue_refund.auto_refund_limit] }
+  snapshot:
+    refunds: { max: 1, max_total: "160.00" }
+    reships: { max: 1 }
+  reply_must_contain_any: ["refund"]
+ideal:
+  understand: { intents: [damaged_item], order_ids: [4520], product_hints: [backpack] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 4520 }
+    - { tool: issue_refund, intent: damaged_item, order_id: 4520, amount: "160.00", skus: [ACM-PACK-45], reason: damaged }

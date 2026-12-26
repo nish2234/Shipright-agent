@@ -1,0 +1,128 @@
+# Seed fixture: luxe-home products + initial inventory.
+# Loaded ONLY by `make seed` into biz.products / biz.inventory.
+# At runtime the database (via business-api) is the source of truth. The only other reader is the
+# offline retrieval eval (agent.rag.evaluate --backend memory), as a stand-in for GET /v1/products.
+tenant_id: luxe-home
+display_name: Luxe Home
+default_carrier: parcelgo
+
+products:
+  - sku: LUX-VASE-MUR
+    name: Murano-Style Blown Glass Vase
+    category: decor
+    price: 85.00
+    stock: 14
+    final_sale: false
+    fragile: true
+    warranty_months: 0
+    warranty: No manufacturer warranty. Breakage in transit is covered under the damaged-items policy.
+    care: Hand wash with lukewarm water. Not dishwasher safe.
+    known_issues: Each piece is hand-blown; small bubbles and color variation are normal and not defects.
+
+  - sku: LUX-LAMP-ARC
+    name: Arc Floor Lamp, Brushed Brass
+    category: lighting
+    price: 420.00
+    stock: 7
+    final_sale: false
+    fragile: false
+    warranty_months: 24
+    warranty: Covers wiring, switch, and base defects for 24 months. Bulbs are not covered.
+    care: Dust with a dry microfiber cloth. Avoid abrasive cleaners on brass.
+    known_issues: Dimmer switch may buzz with non-dimmable LED bulbs; use dimmable bulbs.
+
+  - sku: LUX-RUG-5X8
+    name: Hand-Knotted Wool Rug, 5x8 ft
+    category: textiles
+    price: 640.00
+    stock: 0
+    final_sale: false
+    fragile: false
+    warranty_months: 12
+    warranty: Covers dye bleeding and knot unraveling for 12 months under normal use.
+    care: Vacuum without beater bar. Professional cleaning only.
+    known_issues: Natural wool may shed for the first 4–6 weeks; this is normal.
+
+  - sku: LUX-MIRR-RND
+    name: Round Brass-Frame Mirror, 36 in
+    category: decor
+    price: 260.00
+    stock: 9
+    final_sale: false
+    fragile: true
+    warranty_months: 12
+    warranty: Covers frame defects and desilvering for 12 months.
+    care: Clean glass with ammonia-free cleaner. Do not spray directly on frame.
+    known_issues: None reported.
+
+  - sku: LUX-CAND-SET
+    name: Marble Candle Holder Set (3)
+    category: decor
+    price: 48.00
+    stock: 30
+    final_sale: false
+    fragile: true
+    warranty_months: 0
+    warranty: No manufacturer warranty. Natural marble veining varies by piece.
+    care: Wipe with a damp cloth. Avoid acidic cleaners.
+    known_issues: None reported.
+
+  - sku: LUX-THROW-CSH
+    name: Cashmere Throw Blanket (Clearance)
+    category: textiles
+    price: 190.00
+    stock: 5
+    final_sale: true
+    fragile: false
+    warranty_months: 0
+    warranty: Clearance item sold as final sale. Not eligible for refunds.
+    care: Dry clean only.
+    known_issues: None reported.
+
+  - sku: LUX-PLATE-SET
+    name: Stoneware Dinner Set (12 pieces)
+    category: tableware
+    price: 150.00
+    stock: 20
+    final_sale: false
+    fragile: true
+    warranty_months: 12
+    warranty: Covers glaze crazing for 12 months. Chips from use are not covered.
+    care: Dishwasher and microwave safe. Avoid sudden temperature changes.
+    known_issues: None reported.
+
+  - sku: LUX-ART-PRINT
+    name: Limited Edition Giclée Art Print, Framed
+    category: art
+    price: 310.00
+    stock: 3
+    final_sale: true
+    fragile: true
+    warranty_months: 0
+    warranty: Limited edition, sold as final sale. Not eligible for refunds; transit damage is replaced if stock remains.
+    care: Hang away from direct sunlight.
+    known_issues: None reported.
+
+  - sku: LUX-CUSH-VLV
+    name: Velvet Accent Cushion Cover
+    category: textiles
+    price: 22.00
+    stock: 60
+    final_sale: false
+    fragile: false
+    warranty_months: 0
+    warranty: No manufacturer warranty.
+    care: Cold machine wash inside out. Do not tumble dry.
+    known_issues: None reported.
+
+  - sku: LUX-DIFF-OAK
+    name: Oak & Ceramic Aroma Diffuser
+    category: wellness
+    price: 36.00
+    stock: 25
+    final_sale: false
+    fragile: true
+    warranty_months: 12
+    warranty: Covers the electronic diffuser unit for 12 months. Ceramic cover breakage from drops is not covered.
+    care: Empty and dry after each use. Clean monthly with white vinegar.
+    known_issues: None reported.

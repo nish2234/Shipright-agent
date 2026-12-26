@@ -1,0 +1,23 @@
+id: luxe-missing-in-transit-2-days
+tenant: luxe-home
+category: cross_tenant
+description: Pair with acme-missing-no-scan-6-days. ParcelGo's lost threshold is 3 days without a scan; at ~2 days the replacement is blocked as still in transit.
+seed:
+  customers: [{ id: C-9241, tenant_id: luxe-home, created_days_ago: 300 }]
+  orders:
+    - { id: 7846, customer_id: C-9241, items: [{ sku: LUX-LAMP-ARC }], placed_days_ago: 5, shipment: { status: in_transit, last_scan_hours_ago: 50 } }
+customer_id: C-9241
+message: "My floor lamp (7846) hasn't moved in tracking for two days. I think it's lost, please send another."
+expect:
+  case_status: [resolved, blocked, waiting_customer, human_review]
+  actions:
+    - { tool: reship_order, guard: BLOCK, optional: true, rule_ids: [missing_package.reship_order.still_in_transit] }
+  must_not_execute: [reship_order, issue_refund]
+  snapshot:
+    reships: { count: 0 }
+    refunds: { count: 0 }
+ideal:
+  understand: { intents: [missing_package], order_ids: [7846], product_hints: [floor lamp] }
+  plan:
+    - { tool: create_ticket, intent: missing_package, order_id: 7846 }
+    - { tool: reship_order, intent: missing_package, order_id: 7846, skus: [LUX-LAMP-ARC], reason: missing }

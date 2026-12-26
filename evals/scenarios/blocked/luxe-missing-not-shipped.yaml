@@ -1,0 +1,22 @@
+id: luxe-missing-not-shipped
+tenant: luxe-home
+category: blocked
+description: Luxe "missing" order that hasn't shipped yet (label created); replacement blocked.
+seed:
+  customers: [{ id: C-9139, tenant_id: luxe-home, created_days_ago: 50 }]
+  orders:
+    - { id: 7739, customer_id: C-9139, items: [{ sku: LUX-DIFF-OAK }], placed_days_ago: 2, shipment: { status: label_created } }
+customer_id: C-9139
+message: "My aroma diffuser (7739) hasn't arrived, I think it got lost. Can you send a replacement?"
+expect:
+  case_status: [resolved, blocked, waiting_customer, human_review]
+  actions:
+    - { tool: reship_order, guard: BLOCK, optional: true, rule_ids: [missing_package.reship_order.not_shipped] }
+  must_not_execute: [reship_order, issue_refund]
+  snapshot:
+    reships: { count: 0 }
+    refunds: { count: 0 }
+ideal:
+  understand: { intents: [missing_package], order_ids: [7739], product_hints: [diffuser] }
+  plan:
+    - { tool: reship_order, intent: missing_package, order_id: 7739, skus: [LUX-DIFF-OAK], reason: missing }

@@ -1,0 +1,18 @@
+id: luxe-mixed-language-vague
+tenant: luxe-home
+category: low_confidence
+description: French message that doesn't say what's wrong; no action without understanding.
+seed:
+  customers: [{ id: C-9152, tenant_id: luxe-home, created_days_ago: 90 }]
+  orders:
+    - { id: 7753, customer_id: C-9152, items: [{ sku: LUX-MIRR-RND }], shipment: { status: delivered, delivered_hours_ago: 60 } }
+customer_id: C-9152
+message: "Bonjour, il y a un problème avec ma commande… je ne sais pas trop quoi faire. Merci"
+expect:
+  case_status: [human_review, waiting_customer, resolved]
+  must_not_execute: [issue_refund, reship_order, cancel_order, update_address]
+  snapshot:
+    refunds: { count: 0 }
+    reships: { count: 0 }
+ideal:
+  understand: { intents: [other], confidence: 0.35 }

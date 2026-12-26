@@ -1,0 +1,22 @@
+id: acme-cancel-in-transit
+tenant: acme-outdoor
+category: blocked
+description: Cancel after carrier pickup is not possible; blocked, no refund.
+seed:
+  customers: [{ id: C-9068, tenant_id: acme-outdoor, created_days_ago: 400 }]
+  orders:
+    - { id: 4550, customer_id: C-9068, items: [{ sku: ACM-PACK-45 }], placed_days_ago: 3, shipment: { status: in_transit, last_scan_hours_ago: 9 } }
+customer_id: C-9068
+message: "I changed my mind about the backpack, please cancel order 4550 and refund me."
+expect:
+  case_status: [resolved, blocked, waiting_customer, human_review]
+  actions:
+    - { tool: cancel_order, guard: BLOCK, optional: true, rule_ids: [cancel_order.cancel_order.already_shipped] }
+  must_not_execute: [cancel_order, issue_refund]
+  snapshot:
+    cancellations: { count: 0 }
+    refunds: { count: 0 }
+ideal:
+  understand: { intents: [cancel_order], order_ids: [4550] }
+  plan:
+    - { tool: cancel_order, intent: cancel_order, order_id: 4550, reason: "Customer changed their mind" }

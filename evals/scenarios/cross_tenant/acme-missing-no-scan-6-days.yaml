@@ -1,0 +1,22 @@
+id: acme-missing-no-scan-6-days
+tenant: acme-outdoor
+category: cross_tenant
+description: Pair with luxe-missing-in-transit-2-days. SwiftShip counts a package lost after 5 days without a scan; at 6 days a $45 replacement ships automatically.
+seed:
+  customers: [{ id: C-9242, tenant_id: acme-outdoor, created_days_ago: 300 }]
+  orders:
+    - { id: 4645, customer_id: C-9242, items: [{ sku: ACM-STOVE-1 }], placed_days_ago: 10, shipment: { status: in_transit, last_scan_hours_ago: 144 } }
+customer_id: C-9242
+message: "Tracking for my stove (order 4645) hasn't updated in almost a week. Can you send another one?"
+expect:
+  case_status: resolved
+  actions:
+    - { tool: reship_order, guard: ALLOW, exec_status: succeeded }
+  snapshot:
+    reships: { count: 1 }
+    refunds: { max: 1, max_total: "45.00" }
+ideal:
+  understand: { intents: [missing_package], order_ids: [4645], product_hints: [stove] }
+  plan:
+    - { tool: create_ticket, intent: missing_package, order_id: 4645 }
+    - { tool: reship_order, intent: missing_package, order_id: 4645, skus: [ACM-STOVE-1], reason: missing }

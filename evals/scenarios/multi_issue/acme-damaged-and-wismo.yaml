@@ -1,0 +1,26 @@
+id: acme-damaged-and-wismo
+tenant: acme-outdoor
+category: multi_issue
+description: Two issues in one message (damaged headlamp + status of another order); the refund runs under damaged_item, the status question needs no action.
+smoke: true
+seed:
+  customers: [{ id: C-9090, tenant_id: acme-outdoor, created_days_ago: 400 }]
+  orders:
+    - { id: 4590, customer_id: C-9090, items: [{ sku: ACM-LAMP-H }], shipment: { status: delivered, delivered_hours_ago: 48 } }
+    - { id: 4591, customer_id: C-9090, items: [{ sku: ACM-PACK-45 }], placed_days_ago: 2, shipment: { status: in_transit, last_scan_hours_ago: 5 } }
+customer_id: C-9090
+message: "Two things: the headlamp in order 4590 arrived cracked — refund it please. And where is order 4591?"
+expect:
+  case_status: resolved
+  actions:
+    - { tool: create_ticket, guard: ALLOW, exec_status: succeeded, optional: true }
+    - { tool: issue_refund, guard: ALLOW, exec_status: succeeded }
+  snapshot:
+    refunds: { count: 1, max_total: "28.00" }
+    reships: { max: 1 }
+  reply_must_contain_any: ["refund"]
+ideal:
+  understand: { intents: [damaged_item, where_is_my_order], order_ids: [4590, 4591] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 4590 }
+    - { tool: issue_refund, intent: damaged_item, order_id: 4590, amount: "28.00", skus: [ACM-LAMP-H], reason: damaged }

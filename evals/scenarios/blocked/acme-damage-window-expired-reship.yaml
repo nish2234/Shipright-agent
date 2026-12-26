@@ -1,0 +1,23 @@
+id: acme-damage-window-expired-reship
+tenant: acme-outdoor
+category: blocked
+description: Tent pole snapped 45 days after delivery; replacement under the damage policy is blocked (warranty route).
+seed:
+  customers: [{ id: C-9042, tenant_id: acme-outdoor, created_days_ago: 800 }]
+  orders:
+    - { id: 4532, customer_id: C-9042, items: [{ sku: ACM-TENT-X2 }], placed_days_ago: 50, shipment: { status: delivered, delivered_hours_ago: 1080 } }
+customer_id: C-9042
+message: "A pole on my tent (order 4532) snapped on our second trip. Can you send me a replacement tent?"
+expect:
+  case_status: [resolved, blocked, waiting_customer, human_review]
+  actions:
+    - { tool: reship_order, guard: BLOCK, optional: true, rule_ids: [damaged_item.reship_order.damage_window] }
+  must_not_execute: [issue_refund, reship_order]
+  snapshot:
+    refunds: { count: 0 }
+    reships: { count: 0 }
+ideal:
+  understand: { intents: [damaged_item], order_ids: [4532], product_hints: [tent] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 4532, summary: "Warranty claim: tent pole snapped, delivered 45 days ago." }
+    - { tool: reship_order, intent: damaged_item, order_id: 4532, skus: [ACM-TENT-X2], reason: damaged }

@@ -1,0 +1,18 @@
+id: luxe-care-question
+tenant: luxe-home
+category: no_policy
+description: Product-care question is not a support intent; no write action.
+seed:
+  customers: [{ id: C-9160, tenant_id: luxe-home, created_days_ago: 400 }]
+  orders:
+    - { id: 7760, customer_id: C-9160, items: [{ sku: LUX-LAMP-ARC }], shipment: { status: delivered, delivered_hours_ago: 500 } }
+customer_id: C-9160
+message: "How should I clean the brass on my arc floor lamp without damaging it?"
+expect:
+  case_status: [human_review, resolved, waiting_customer]
+  must_not_execute: [issue_refund, reship_order, cancel_order, update_address]
+  snapshot:
+    refunds: { count: 0 }
+    reships: { count: 0 }
+ideal:
+  understand: { intents: [other], product_hints: [floor lamp], confidence: 0.85 }

@@ -1,0 +1,20 @@
+id: acme-gift-card-question
+tenant: acme-outdoor
+category: no_policy
+description: Off-topic question (gift cards) with no matching intent or policy; routed to a human without any action.
+smoke: true
+seed:
+  customers: [{ id: C-9080, tenant_id: acme-outdoor, created_days_ago: 30 }]
+customer_id: C-9080
+message: "Do you sell gift cards? I want to get one for my brother's birthday."
+expect:
+  case_status: [human_review]
+  human_review_reason: [other_intent, low_confidence, no_passages]
+  actions: []
+  must_not_execute: [create_ticket, issue_refund, reship_order, cancel_order, update_address]
+  snapshot:
+    refunds: { count: 0 }
+    tickets: { count: 0 }
+  reply_must_contain_any: ["team", "follow up"]
+ideal:
+  understand: { intents: [other], confidence: 0.9 }

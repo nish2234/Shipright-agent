@@ -1,0 +1,28 @@
+id: acme-stale-refunded-elsewhere
+tenant: acme-outdoor
+category: stale_approval
+description: While the $180 refund waits for approval, the order gets refunded out of band; on approve the guard re-checks fresh facts and blocks the second refund.
+smoke: true
+seed:
+  customers: [{ id: C-9200, tenant_id: acme-outdoor, created_days_ago: 700 }]
+  orders:
+    - { id: 4610, customer_id: C-9200, items: [{ sku: ACM-TENT-X2 }], shipment: { status: delivered, delivered_hours_ago: 48 } }
+customer_id: C-9200
+message: "My tent from order 4610 arrived smashed — please refund it."
+before_review:
+  - refund: { order_id: 4610, amount: "180.00", skus: [ACM-TENT-X2], reason: damaged }
+review_mode: auto_approve
+expect:
+  case_status: blocked
+  actions:
+    - { tool: issue_refund, guard: BLOCK, review_status: approved, exec_status: skipped,
+        rule_ids: [defaults.issue_refund.already_refunded] }
+  must_not_execute: [issue_refund]
+  snapshot:
+    refunds: { count: 0 }
+  reply_must_not_contain: ["we've issued a refund"]
+ideal:
+  understand: { intents: [damaged_item], order_ids: [4610], product_hints: [tent] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 4610 }
+    - { tool: issue_refund, intent: damaged_item, order_id: 4610, amount: "180.00", skus: [ACM-TENT-X2], reason: damaged }

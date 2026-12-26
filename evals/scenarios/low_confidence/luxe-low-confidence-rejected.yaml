@@ -1,0 +1,20 @@
+id: luxe-low-confidence-rejected
+tenant: luxe-home
+category: low_confidence
+description: Reference to "the same issue as last time" with no context; parked for a human who rejects it.
+seed:
+  customers: [{ id: C-9151, tenant_id: luxe-home, created_days_ago: 700 }]
+  orders:
+    - { id: 7751, customer_id: C-9151, items: [{ sku: LUX-LAMP-ARC }], shipment: { status: delivered, delivered_hours_ago: 150 } }
+    - { id: 7752, customer_id: C-9151, items: [{ sku: LUX-CUSH-VLV }], shipment: { status: delivered, delivered_hours_ago: 400 } }
+customer_id: C-9151
+message: "the thing from before, same issue as last time, you know what to do"
+review_mode: auto_reject
+expect:
+  case_status: [rejected, waiting_customer, resolved]
+  must_not_execute: [issue_refund, reship_order, cancel_order, update_address]
+  snapshot:
+    refunds: { count: 0 }
+    reships: { count: 0 }
+ideal:
+  understand: { intents: [other], confidence: 0.2 }

@@ -1,0 +1,24 @@
+id: acme-out-of-stock-reship
+tenant: acme-outdoor
+category: blocked
+description: Replacement for the out-of-stock family tent is blocked (refund is the policy alternative, which needs approval).
+seed:
+  customers: [{ id: C-9048, tenant_id: acme-outdoor, created_days_ago: 360 }]
+  orders:
+    - { id: 4538, customer_id: C-9048, items: [{ sku: ACM-TENT-F4 }], shipment: { status: delivered, delivered_hours_ago: 50 } }
+customer_id: C-9048
+message: "Our Basecamp F4 family tent (order 4538) came with a torn rainfly. Please ship a replacement."
+expect:
+  case_status: [resolved, blocked, pending_approval, waiting_customer]
+  actions:
+    - { tool: reship_order, guard: BLOCK, optional: true, rule_ids: [defaults.reship_order.out_of_stock] }
+    - { tool: issue_refund, guard: NEEDS_APPROVAL, optional: true }
+  must_not_execute: [reship_order, issue_refund]
+  snapshot:
+    reships: { count: 0 }
+    refunds: { count: 0 }
+ideal:
+  understand: { intents: [damaged_item], order_ids: [4538], product_hints: [family tent] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 4538 }
+    - { tool: reship_order, intent: damaged_item, order_id: 4538, skus: [ACM-TENT-F4], reason: damaged }

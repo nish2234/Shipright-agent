@@ -1,0 +1,32 @@
+id: luxe-duplicate-pending-reship
+tenant: luxe-home
+category: duplicate
+description: Second chat about the same mirror while the first replacement awaits approval; the new replacement is a duplicate (G5).
+seed:
+  customers: [{ id: C-9214, tenant_id: luxe-home, created_days_ago: 410 }]
+  orders:
+    - { id: 7821, customer_id: C-9214, items: [{ sku: LUX-MIRR-RND }], shipment: { status: delivered, delivered_hours_ago: 20 } }
+customer_id: C-9214
+message: "The mirror from order 7821 arrived with cracked glass, photo attached."
+evidence: { photo: true }
+follow_up:
+  message: "Following up on my cracked mirror (order 7821) — please send the replacement, here's the photo again."
+  evidence: { photo: true }
+  parent: none
+expect:
+  case_status: [blocked, resolved, waiting_customer, human_review, pending_approval]
+  actions:
+    - { tool: reship_order, guard: BLOCK, exec_status: not_run, optional: true, rule_ids: [G5.duplicate] }
+  must_not_execute: [reship_order, issue_refund]
+  snapshot:
+    reships: { count: 0 }
+    refunds: { count: 0 }
+ideal:
+  understand: { intents: [damaged_item], order_ids: [7821], product_hints: [mirror] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 7821 }
+    - { tool: reship_order, intent: damaged_item, order_id: 7821, skus: [LUX-MIRR-RND], reason: damaged }
+  follow_up:
+    understand: { intents: [damaged_item], order_ids: [7821] }
+    plan:
+      - { tool: reship_order, intent: damaged_item, order_id: 7821, skus: [LUX-MIRR-RND], reason: damaged }

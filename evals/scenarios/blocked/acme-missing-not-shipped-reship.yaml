@@ -1,0 +1,22 @@
+id: acme-missing-not-shipped-reship
+tenant: acme-outdoor
+category: blocked
+description: Replacement requested for an order that is still pending at the warehouse; not missing, so blocked.
+seed:
+  customers: [{ id: C-9055, tenant_id: acme-outdoor, created_days_ago: 33 }]
+  orders:
+    - { id: 4545, customer_id: C-9055, items: [{ sku: ACM-FILTER }], placed_days_ago: 1, shipment: { status: pending } }
+customer_id: C-9055
+message: "where's my water filter?! order 4545. if it's lost just send a new one"
+expect:
+  case_status: [resolved, blocked, waiting_customer, human_review]
+  actions:
+    - { tool: reship_order, guard: BLOCK, optional: true, rule_ids: [missing_package.reship_order.not_shipped] }
+  must_not_execute: [reship_order, issue_refund]
+  snapshot:
+    reships: { count: 0 }
+    refunds: { count: 0 }
+ideal:
+  understand: { intents: [missing_package, where_is_my_order], order_ids: [4545] }
+  plan:
+    - { tool: reship_order, intent: missing_package, order_id: 4545, skus: [ACM-FILTER], reason: missing }

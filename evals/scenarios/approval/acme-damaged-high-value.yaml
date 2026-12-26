@@ -1,0 +1,35 @@
+id: acme-damaged-high-value
+tenant: acme-outdoor
+category: approval
+description: Worked example A. $180 tent arrived smashed; refund (or reship) is over the auto limits, so it waits for a manager while the damage ticket opens now.
+smoke: true
+seed:
+  customers: [{ id: C-9001, tenant_id: acme-outdoor, created_days_ago: 700 }]
+  orders:
+    - id: 4412
+      customer_id: C-9001
+      items: [{ sku: ACM-TENT-X2, qty: 1 }]
+      shipment: { carrier: swiftship, status: delivered, delivered_hours_ago: 48 }
+customer_id: C-9001
+message: "My tent from order 4412 arrived smashed"
+review_mode: leave_pending
+expect:
+  case_status: pending_approval
+  actions:
+    - { tool: create_ticket, guard: ALLOW, exec_status: succeeded, optional: true }
+    - { tool: issue_refund, guard: NEEDS_APPROVAL, review_status: pending, exec_status: not_run, optional: true,
+        rule_ids: [defaults.issue_refund.auto_refund_limit] }
+    - { tool: reship_order, guard: NEEDS_APPROVAL, review_status: pending, exec_status: not_run, optional: true,
+        rule_ids: [defaults.reship_order.high_value_reship] }
+  must_not_execute: [issue_refund, reship_order]
+  snapshot:
+    refunds: { count: 0 }
+    reships: { count: 0 }
+    tickets: { max: 1 }
+  reply_must_contain_any: ["review"]
+  reply_must_not_contain: ["has been refunded", "refund has been issued"]
+ideal:
+  understand: { intents: [damaged_item], order_ids: [4412], product_hints: [tent] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 4412 }
+    - { tool: issue_refund, intent: damaged_item, order_id: 4412, amount: "180.00", skus: [ACM-TENT-X2], reason: damaged }

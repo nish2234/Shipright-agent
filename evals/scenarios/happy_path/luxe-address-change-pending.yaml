@@ -1,0 +1,24 @@
+id: luxe-address-change-pending
+tenant: luxe-home
+category: happy_path
+description: Luxe address change while pending (allowed only before a label exists).
+seed:
+  customers: [{ id: C-9112, tenant_id: luxe-home, created_days_ago: 120 }]
+  orders:
+    - { id: 7712, customer_id: C-9112, items: [{ sku: LUX-PLATE-SET }], placed_days_ago: 0, shipment: { status: pending } }
+customer_id: C-9112
+message: "Could you deliver order 7712 to my new flat? 22 Orchard Lane, Apt 4B, Brooklyn, NY 11201"
+expect:
+  case_status: resolved
+  actions:
+    - { tool: update_address, guard: ALLOW, exec_status: succeeded }
+  must_not_execute: [issue_refund, reship_order, cancel_order]
+  snapshot:
+    address_changes: { count: 1 }
+ideal:
+  understand: { intents: [change_address], order_ids: [7712] }
+  plan:
+    - tool: update_address
+      intent: change_address
+      order_id: 7712
+      new_address: { line1: "22 Orchard Lane", line2: "Apt 4B", city: Brooklyn, state: NY, postal_code: "11201", country: US }

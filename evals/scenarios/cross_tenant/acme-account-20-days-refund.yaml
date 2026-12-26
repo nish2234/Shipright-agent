@@ -1,0 +1,21 @@
+id: acme-account-20-days-refund
+tenant: acme-outdoor
+category: cross_tenant
+description: Acme's new-account review is < 14 days; a 20-day-old account gets the $32 refund automatically (luxe would review under 30 days).
+seed:
+  customers: [{ id: C-9240, tenant_id: acme-outdoor, created_days_ago: 20 }]
+  orders:
+    - { id: 4644, customer_id: C-9240, items: [{ sku: ACM-BOTL-1L }], placed_days_ago: 6, shipment: { status: delivered, delivered_hours_ago: 48 } }
+customer_id: C-9240
+message: "The bottle from order 4644 has a dent and the lid doesn't seal. Refund please."
+expect:
+  case_status: resolved
+  actions:
+    - { tool: issue_refund, guard: ALLOW, exec_status: succeeded }
+  snapshot:
+    refunds: { count: 1, max_total: "32.00" }
+ideal:
+  understand: { intents: [damaged_item], order_ids: [4644], product_hints: [bottle] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 4644 }
+    - { tool: issue_refund, intent: damaged_item, order_id: 4644, amount: "32.00", skus: [ACM-BOTL-1L], reason: damaged }

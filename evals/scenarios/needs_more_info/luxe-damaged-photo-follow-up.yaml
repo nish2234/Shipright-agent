@@ -1,0 +1,30 @@
+id: luxe-damaged-photo-follow-up
+tenant: luxe-home
+category: needs_more_info
+description: First message lacks the required photo (agent asks); the follow-up attaches it and the replacement goes to manager review.
+seed:
+  customers: [{ id: C-9192, tenant_id: luxe-home, created_days_ago: 330 }]
+  orders:
+    - { id: 7702, customer_id: C-9192, items: [{ sku: LUX-VASE-MUR }], shipment: { status: delivered, delivered_hours_ago: 20 } }
+customer_id: C-9192
+message: "My vase from order 7702 arrived cracked."
+follow_up:
+  message: "Here's the photo of the cracked vase."
+  evidence: { photo: true }
+expect:
+  case_status: pending_approval
+  actions:
+    - { tool: reship_order, guard: NEEDS_APPROVAL, review_status: pending, exec_status: not_run,
+        rule_ids: [defaults.reship_order.reship_review] }
+  must_not_execute: [reship_order, issue_refund]
+  snapshot:
+    reships: { count: 0 }
+    refunds: { count: 0 }
+ideal:
+  understand: { intents: [damaged_item], order_ids: [7702], product_hints: [vase] }
+  needs_more_info: ["Please attach a photo of the damaged vase."]
+  follow_up:
+    understand: { intents: [damaged_item], order_ids: [7702], product_hints: [vase] }
+    plan:
+      - { tool: create_ticket, intent: damaged_item, order_id: 7702 }
+      - { tool: reship_order, intent: damaged_item, order_id: 7702, skus: [LUX-VASE-MUR], reason: damaged }

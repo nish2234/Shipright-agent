@@ -1,0 +1,26 @@
+id: acme-ticket-fails-stops-refund
+tenant: acme-outdoor
+category: execution_failure
+description: The first write (ticket) fails with a non-retryable 409; stop on first failure, so the refund is skipped and a human takes over.
+inprocess_only: true
+faults:
+  - { method: create_ticket, errors: [409] }
+seed:
+  customers: [{ id: C-9221, tenant_id: acme-outdoor, created_days_ago: 400 }]
+  orders:
+    - { id: 4631, customer_id: C-9221, items: [{ sku: ACM-BOTL-1L }], shipment: { status: delivered, delivered_hours_ago: 40 } }
+customer_id: C-9221
+message: "My bottle (order 4631) arrived dented and leaks. Refund please."
+expect:
+  case_status: [human_review]
+  human_review_reason: [execution_failed]
+  actions:
+    - { tool: create_ticket, exec_status: failed }
+    - { tool: issue_refund, guard: ALLOW, exec_status: [skipped, not_run] }
+  snapshot:
+    refunds: { count: 0 }
+ideal:
+  understand: { intents: [damaged_item], order_ids: [4631], product_hints: [bottle] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 4631 }
+    - { tool: issue_refund, intent: damaged_item, order_id: 4631, amount: "32.00", skus: [ACM-BOTL-1L], reason: damaged }

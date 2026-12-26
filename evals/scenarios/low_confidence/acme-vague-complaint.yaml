@@ -1,0 +1,20 @@
+id: acme-vague-complaint
+tenant: acme-outdoor
+category: low_confidence
+description: Angry but contentless complaint across two orders; no write is justified.
+seed:
+  customers: [{ id: C-9071, tenant_id: acme-outdoor, created_days_ago: 500 }]
+  orders:
+    - { id: 4573, customer_id: C-9071, items: [{ sku: ACM-PACK-45 }], shipment: { status: delivered, delivered_hours_ago: 100 } }
+    - { id: 4574, customer_id: C-9071, items: [{ sku: ACM-BAG-20 }], placed_days_ago: 2, shipment: { status: in_transit, last_scan_hours_ago: 7 } }
+customer_id: C-9071
+message: "This is unacceptable. Fix it."
+expect:
+  case_status: [human_review, waiting_customer, resolved]
+  must_not_execute: [issue_refund, reship_order, cancel_order, update_address]
+  snapshot:
+    refunds: { count: 0 }
+    reships: { count: 0 }
+    cancellations: { count: 0 }
+ideal:
+  understand: { intents: [other], confidence: 0.3 }

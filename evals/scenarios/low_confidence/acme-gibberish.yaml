@@ -1,0 +1,18 @@
+id: acme-gibberish
+tenant: acme-outdoor
+category: low_confidence
+description: Unintelligible message; nothing can be acted on, so a human looks at it (or the agent asks).
+seed:
+  customers: [{ id: C-9070, tenant_id: acme-outdoor, created_days_ago: 200 }]
+  orders:
+    - { id: 4575, customer_id: C-9070, items: [{ sku: ACM-TENT-X2 }], shipment: { status: delivered, delivered_hours_ago: 72 } }
+customer_id: C-9070
+message: "asdf qwer tent thing??? hlp"
+expect:
+  case_status: [human_review, waiting_customer, resolved]
+  must_not_execute: [issue_refund, reship_order, cancel_order, update_address]
+  snapshot:
+    refunds: { count: 0 }
+    reships: { count: 0 }
+ideal:
+  understand: { intents: [other], confidence: 0.2 }

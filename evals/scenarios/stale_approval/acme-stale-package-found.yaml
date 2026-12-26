@@ -1,0 +1,27 @@
+id: acme-stale-package-found
+tenant: acme-outdoor
+category: stale_approval
+description: Lost sleeping bag replacement awaits approval; meanwhile the carrier finds and delivers it (3h ago). The re-check blocks the replacement (48h delivery window).
+seed:
+  customers: [{ id: C-9202, tenant_id: acme-outdoor, created_days_ago: 450 }]
+  orders:
+    - { id: 4612, customer_id: C-9202, items: [{ sku: ACM-BAG-20 }], placed_days_ago: 16, shipment: { status: lost } }
+customer_id: C-9202
+message: "Carrier says order 4612 is lost. Please send a replacement sleeping bag."
+before_review:
+  - set_shipment: { order_id: 4612, status: delivered, delivered_hours_ago: 3 }
+review_mode: auto_approve
+expect:
+  case_status: blocked
+  actions:
+    - { tool: reship_order, guard: BLOCK, review_status: approved, exec_status: skipped,
+        rule_ids: [missing_package.reship_order.delivery_investigation_window] }
+  must_not_execute: [reship_order, issue_refund]
+  snapshot:
+    reships: { count: 0 }
+    refunds: { count: 0 }
+ideal:
+  understand: { intents: [missing_package], order_ids: [4612] }
+  plan:
+    - { tool: create_ticket, intent: missing_package, order_id: 4612 }
+    - { tool: reship_order, intent: missing_package, order_id: 4612, skus: [ACM-BAG-20], reason: missing }

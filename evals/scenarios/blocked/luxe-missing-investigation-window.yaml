@@ -1,0 +1,24 @@
+id: luxe-missing-investigation-window
+tenant: luxe-home
+category: blocked
+description: Luxe package marked delivered 10h ago but missing; replacement blocked during the 48h carrier investigation.
+seed:
+  customers: [{ id: C-9134, tenant_id: luxe-home, created_days_ago: 150 }]
+  orders:
+    - { id: 7734, customer_id: C-9134, items: [{ sku: LUX-MIRR-RND }], placed_days_ago: 3, shipment: { status: delivered, delivered_hours_ago: 10 } }
+customer_id: C-9134
+message: "Order 7734 says delivered this morning but it isn't here. Please send another mirror!"
+expect:
+  case_status: [resolved, blocked, waiting_customer, human_review]
+  actions:
+    - { tool: reship_order, guard: BLOCK, optional: true,
+        rule_ids: [missing_package.reship_order.delivery_investigation_window] }
+  must_not_execute: [reship_order, issue_refund]
+  snapshot:
+    reships: { count: 0 }
+    refunds: { count: 0 }
+ideal:
+  understand: { intents: [missing_package], order_ids: [7734], product_hints: [mirror] }
+  plan:
+    - { tool: create_ticket, intent: missing_package, order_id: 7734 }
+    - { tool: reship_order, intent: missing_package, order_id: 7734, skus: [LUX-MIRR-RND], reason: missing }

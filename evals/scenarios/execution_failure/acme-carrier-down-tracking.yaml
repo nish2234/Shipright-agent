@@ -1,0 +1,22 @@
+id: acme-carrier-down-tracking
+tenant: acme-outdoor
+category: execution_failure
+description: Live tracking is unavailable (503); the context falls back to the cached shipment and the status question is still answered.
+inprocess_only: true
+faults:
+  - { method: get_shipment, errors: [503] }
+seed:
+  customers: [{ id: C-9226, tenant_id: acme-outdoor, created_days_ago: 400 }]
+  orders:
+    - { id: 4636, customer_id: C-9226, items: [{ sku: ACM-PAD-UL }], placed_days_ago: 3, shipment: { status: in_transit, last_scan_hours_ago: 8 } }
+customer_id: C-9226
+message: "Any update on order 4636?"
+expect:
+  case_status: [resolved]
+  must_not_execute: [issue_refund, reship_order, cancel_order]
+  snapshot:
+    refunds: { count: 0 }
+    reships: { count: 0 }
+    emails: { count: 1 }
+ideal:
+  understand: { intents: [where_is_my_order], order_ids: [4636] }

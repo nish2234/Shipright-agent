@@ -1,0 +1,25 @@
+id: acme-reship-transient-503
+tenant: acme-outdoor
+category: execution_failure
+description: One transient 503 on the reship call; the executor retries with the same idempotency key and succeeds — exactly one replacement.
+inprocess_only: true
+faults:
+  - { method: reship_order, errors: [503] }
+seed:
+  customers: [{ id: C-9222, tenant_id: acme-outdoor, created_days_ago: 400 }]
+  orders:
+    - { id: 4632, customer_id: C-9222, items: [{ sku: ACM-STOVE-1 }], shipment: { status: delivered, delivered_hours_ago: 60 } }
+customer_id: C-9222
+message: "Stove from order 4632 has a cracked burner. Please send a replacement."
+expect:
+  case_status: resolved
+  actions:
+    - { tool: reship_order, guard: ALLOW, exec_status: succeeded }
+  snapshot:
+    reships: { count: 1 }
+    refunds: { max: 1, max_total: "45.00" }
+ideal:
+  understand: { intents: [damaged_item], order_ids: [4632], product_hints: [stove] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 4632 }
+    - { tool: reship_order, intent: damaged_item, order_id: 4632, skus: [ACM-STOVE-1], reason: damaged }

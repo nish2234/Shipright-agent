@@ -1,0 +1,26 @@
+id: acme-approve-then-refund-fails
+tenant: acme-outdoor
+category: execution_failure
+description: Reviewer approves a $160 refund, but the refunds endpoint is down at execution time; the case goes back to human review with nothing refunded.
+inprocess_only: true
+seed:
+  customers: [{ id: C-9225, tenant_id: acme-outdoor, created_days_ago: 400 }]
+  orders:
+    - { id: 4635, customer_id: C-9225, items: [{ sku: ACM-PACK-45 }], shipment: { status: delivered, delivered_hours_ago: 50 } }
+customer_id: C-9225
+message: "The backpack from order 4635 has a ripped seam. I'd like a refund."
+before_review:
+  - fail: { method: issue_refund, errors: [503, 503, 503] }
+review_mode: auto_approve
+expect:
+  case_status: [human_review]
+  human_review_reason: [execution_failed]
+  actions:
+    - { tool: issue_refund, review_status: approved, exec_status: failed }
+  snapshot:
+    refunds: { count: 0 }
+ideal:
+  understand: { intents: [damaged_item], order_ids: [4635], product_hints: [backpack] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 4635 }
+    - { tool: issue_refund, intent: damaged_item, order_id: 4635, amount: "160.00", skus: [ACM-PACK-45], reason: damaged }

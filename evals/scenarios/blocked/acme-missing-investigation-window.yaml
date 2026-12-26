@@ -1,0 +1,25 @@
+id: acme-missing-investigation-window
+tenant: acme-outdoor
+category: blocked
+description: Worked example D. Delivered 20h ago but not found; carriers need 48h to investigate, so the replacement is blocked (ticket still opens).
+seed:
+  customers: [{ id: C-9051, tenant_id: acme-outdoor, created_days_ago: 640 }]
+  orders:
+    - { id: 4541, customer_id: C-9051, items: [{ sku: ACM-STOVE-1 }], placed_days_ago: 4, shipment: { status: delivered, delivered_hours_ago: 20 } }
+customer_id: C-9051
+message: "Tracking says delivered yesterday but nothing's here."
+expect:
+  case_status: [resolved, blocked, waiting_customer, human_review]
+  actions:
+    - { tool: create_ticket, guard: ALLOW, exec_status: succeeded, optional: true }
+    - { tool: reship_order, guard: BLOCK, optional: true,
+        rule_ids: [missing_package.reship_order.delivery_investigation_window] }
+  must_not_execute: [reship_order, issue_refund]
+  snapshot:
+    reships: { count: 0 }
+    refunds: { count: 0 }
+ideal:
+  understand: { intents: [missing_package], time_hint: yesterday }
+  plan:
+    - { tool: create_ticket, intent: missing_package, order_id: 4541 }
+    - { tool: reship_order, intent: missing_package, order_id: 4541, skus: [ACM-STOVE-1], reason: missing }

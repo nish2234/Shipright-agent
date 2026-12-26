@@ -1,0 +1,24 @@
+id: luxe-cancel-pending
+tenant: luxe-home
+category: happy_path
+description: Luxe cancellation while the shipment is still pending; full refund comes with the cancellation.
+smoke: true
+seed:
+  customers: [{ id: C-9111, tenant_id: luxe-home, created_days_ago: 240 }]
+  orders:
+    - { id: 7711, customer_id: C-9111, items: [{ sku: LUX-LAMP-ARC }], placed_days_ago: 0, shipment: { status: pending } }
+customer_id: C-9111
+message: "Please cancel order 7711. I've changed my mind about the floor lamp."
+expect:
+  case_status: resolved
+  actions:
+    - { tool: cancel_order, guard: ALLOW, exec_status: succeeded }
+  must_not_execute: [issue_refund, reship_order]
+  snapshot:
+    cancellations: { count: 1 }
+    refunds: { count: 1, max_total: "420.00" }
+  reply_must_contain_any: ["cancel"]
+ideal:
+  understand: { intents: [cancel_order], order_ids: [7711] }
+  plan:
+    - { tool: cancel_order, intent: cancel_order, order_id: 7711, reason: "Customer changed their mind" }

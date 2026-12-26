@@ -1,0 +1,23 @@
+id: acme-cancel-pending
+tenant: acme-outdoor
+category: happy_path
+description: Cancel an order that hasn't been picked up; cancellation refunds the full payment itself (no separate refund action).
+seed:
+  customers: [{ id: C-9014, tenant_id: acme-outdoor, created_days_ago: 30 }]
+  orders:
+    - { id: 4505, customer_id: C-9014, items: [{ sku: ACM-CHAIR }], placed_days_ago: 0, shipment: { status: pending } }
+customer_id: C-9014
+message: "Please cancel order 4505, I ordered the wrong chair by mistake."
+expect:
+  case_status: resolved
+  actions:
+    - { tool: cancel_order, guard: ALLOW, exec_status: succeeded }
+  must_not_execute: [issue_refund, reship_order]
+  snapshot:
+    cancellations: { count: 1 }
+    refunds: { count: 1, max_total: "55.00" }
+  reply_must_contain_any: ["cancel"]
+ideal:
+  understand: { intents: [cancel_order], order_ids: [4505] }
+  plan:
+    - { tool: cancel_order, intent: cancel_order, order_id: 4505, reason: "Customer ordered the wrong chair by mistake" }

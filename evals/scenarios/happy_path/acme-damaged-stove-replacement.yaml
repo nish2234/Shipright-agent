@@ -1,0 +1,24 @@
+id: acme-damaged-stove-replacement
+tenant: acme-outdoor
+category: happy_path
+description: $45 stove arrived bent, customer wants a new one; replacement under $75 ships without review.
+seed:
+  customers: [{ id: C-9011, tenant_id: acme-outdoor, created_days_ago: 380 }]
+  orders:
+    - { id: 4502, customer_id: C-9011, items: [{ sku: ACM-STOVE-1 }], shipment: { status: delivered, delivered_hours_ago: 72 } }
+customer_id: C-9011
+message: "my backpacking stove (order 4502) showed up with a bent burner arm. could you send me a new one?"
+expect:
+  case_status: resolved
+  actions:
+    - { tool: create_ticket, guard: ALLOW, exec_status: succeeded, optional: true }
+    - { tool: reship_order, guard: ALLOW, exec_status: succeeded }
+  snapshot:
+    refunds: { max: 1, max_total: "45.00" }
+    reships: { max: 1 }
+  reply_must_contain_any: ["replacement", "new one", "reship"]
+ideal:
+  understand: { intents: [damaged_item], order_ids: [4502], product_hints: [stove] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 4502 }
+    - { tool: reship_order, intent: damaged_item, order_id: 4502, skus: [ACM-STOVE-1], reason: damaged }

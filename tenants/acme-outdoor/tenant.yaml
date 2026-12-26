@@ -1,0 +1,138 @@
+# Acme Outdoor — policy guard configuration
+# Spec: docs/RULES.md · Policy text: kb/policy/returns-and-refunds.md
+tenant_id: acme-outdoor
+display_name: Acme Outdoor
+currency: USD
+
+case_limits:
+  max_actions: 5
+  max_refund_total: 500.00
+  min_confidence: 0.6
+  min_passage_score: 0.35
+
+tool_defaults:
+  issue_refund:
+    block:
+      - id: amount_exceeds_items
+        if: { amount_gt_items_value: true }
+        source: policy/returns-and-refunds#refund-limits-and-manager-review
+      - id: already_refunded
+        if: { existing_refund_on_order: true }
+        source: policy/returns-and-refunds#repeat-claims-and-abuse-prevention
+      - id: repeat_claims
+        if: { refunds_in_days: { days: 90, gt: 2 } }
+        source: policy/returns-and-refunds#repeat-claims-and-abuse-prevention
+    require_approval:
+      - id: auto_refund_limit
+        if: { amount_gt: 50.00 }
+        source: policy/returns-and-refunds#refund-limits-and-manager-review
+      - id: new_account
+        if: { customer_age_days_lt: 14 }
+        source: policy/returns-and-refunds#refund-limits-and-manager-review
+
+  reship_order:
+    block:
+      - id: already_reshipped
+        if: { existing_reship_on_order: true }
+        source: policy/returns-and-refunds#repeat-claims-and-abuse-prevention
+      - id: out_of_stock
+        if: { out_of_stock: true }
+        source: policy/returns-and-refunds#replacements-and-stock
+    require_approval:
+      - id: high_value_reship
+        if: { items_value_gt: 75.00 }
+        source: policy/returns-and-refunds#replacements-and-stock
+
+intents:
+  damaged_item:
+    allowed_tools: [create_ticket, issue_refund, reship_order]
+    rules:
+      issue_refund:
+        block:
+          - id: not_delivered
+            if: { shipment_status_not_in: [delivered] }
+            source: policy/returns-and-refunds#damaged-items
+          - id: damage_window
+            if: { days_since_delivery_gt: 30 }
+            source: policy/returns-and-refunds#damaged-items
+      reship_order:
+        block:
+          - id: not_delivered
+            if: { shipment_status_not_in: [delivered] }
+            source: policy/returns-and-refunds#damaged-items
+          - id: damage_window
+            if: { days_since_delivery_gt: 30 }
+            source: policy/returns-and-refunds#damaged-items
+
+  missing_package:
+    allowed_tools: [create_ticket, reship_order, issue_refund]
+    rules:
+      reship_order:
+        block:
+          - id: not_shipped
+            if: { shipment_status_in: [pending, label_created] }
+            source: policy/returns-and-refunds#missing-packages
+          - id: still_in_transit
+            if: { shipment_status_in: [in_transit, out_for_delivery, exception], within_carrier_lost_threshold: true }
+            source: policy/returns-and-refunds#missing-packages
+          - id: delivery_investigation_window
+            if: { shipment_status_in: [delivered], hours_since_delivery_lt: 48 }
+            source: policy/returns-and-refunds#missing-packages
+      issue_refund:
+        block:
+          - id: not_shipped
+            if: { shipment_status_in: [pending, label_created] }
+            source: policy/returns-and-refunds#missing-packages
+          - id: still_in_transit
+            if: { shipment_status_in: [in_transit, out_for_delivery, exception], within_carrier_lost_threshold: true }
+            source: policy/returns-and-refunds#missing-packages
+          - id: delivery_investigation_window
+            if: { shipment_status_in: [delivered], hours_since_delivery_lt: 48 }
+            source: policy/returns-and-refunds#missing-packages
+
+  wrong_item:
+    allowed_tools: [create_ticket, reship_order, issue_refund]
+    rules:
+      reship_order:
+        block:
+          - id: not_delivered
+            if: { shipment_status_not_in: [delivered] }
+            source: policy/returns-and-refunds#wrong-item-received
+          - id: wrong_item_window
+            if: { days_since_delivery_gt: 30 }
+            source: policy/returns-and-refunds#wrong-item-received
+      issue_refund:
+        block:
+          - id: not_delivered
+            if: { shipment_status_not_in: [delivered] }
+            source: policy/returns-and-refunds#wrong-item-received
+          - id: wrong_item_window
+            if: { days_since_delivery_gt: 30 }
+            source: policy/returns-and-refunds#wrong-item-received
+
+  where_is_my_order:
+    allowed_tools: []          # answer from tracking facts; no write actions
+
+  change_address:
+    allowed_tools: [update_address]
+    rules:
+      update_address:
+        block:
+          - id: already_shipped
+            if: { shipment_status_not_in: [pending, label_created] }
+            source: policy/returns-and-refunds#address-changes
+
+  cancel_order:
+    allowed_tools: [cancel_order]
+    rules:
+      cancel_order:
+        block:
+          - id: already_shipped
+            if: { shipment_status_not_in: [pending, label_created] }
+            source: policy/returns-and-refunds#order-cancellations
+          - id: already_cancelled
+            if: { order_status_in: [cancelled] }
+            source: policy/returns-and-refunds#order-cancellations
+
+  exchange:
+    allowed_tools: [create_ticket]   # exchanges handled by the support team

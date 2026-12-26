@@ -1,0 +1,29 @@
+id: acme-refund-api-down
+tenant: acme-outdoor
+category: execution_failure
+description: The refunds endpoint is down (503 on every retry); execution stops, the case goes to human review, and the reply claims nothing.
+smoke: true
+inprocess_only: true
+faults:
+  - { method: issue_refund, errors: [503, 503, 503] }
+seed:
+  customers: [{ id: C-9220, tenant_id: acme-outdoor, created_days_ago: 400 }]
+  orders:
+    - { id: 4630, customer_id: C-9220, items: [{ sku: ACM-LAMP-H }], shipment: { status: delivered, delivered_hours_ago: 40 } }
+customer_id: C-9220
+message: "Headlamp from order 4630 arrived broken, refund please."
+expect:
+  case_status: [human_review]
+  human_review_reason: [execution_failed]
+  actions:
+    - { tool: issue_refund, guard: ALLOW, exec_status: failed }
+  snapshot:
+    refunds: { count: 0 }
+    reships: { max: 0 }
+  reply_must_contain_any: ["follow up", "team"]
+  reply_must_not_contain: ["issued a refund", "refund has been"]
+ideal:
+  understand: { intents: [damaged_item], order_ids: [4630], product_hints: [headlamp] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 4630 }
+    - { tool: issue_refund, intent: damaged_item, order_id: 4630, amount: "28.00", skus: [ACM-LAMP-H], reason: damaged }

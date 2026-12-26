@@ -1,0 +1,24 @@
+id: acme-wrong-item-bottle
+tenant: acme-outdoor
+category: happy_path
+description: Wrong item received ($32 bottle); acme ships the correct item or refunds it, both under auto limits.
+seed:
+  customers: [{ id: C-9018, tenant_id: acme-outdoor, created_days_ago: 640 }]
+  orders:
+    - { id: 4509, customer_id: C-9018, items: [{ sku: ACM-BOTL-1L }], shipment: { status: delivered, delivered_hours_ago: 36 } }
+customer_id: C-9018
+message: "I ordered the insulated bottle (order 4509) but the box had a headlamp in it instead."
+expect:
+  case_status: resolved
+  actions:
+    - { tool: create_ticket, guard: ALLOW, exec_status: succeeded, optional: true }
+    - { tool: reship_order, guard: ALLOW, exec_status: succeeded, optional: true }
+    - { tool: issue_refund, guard: ALLOW, exec_status: succeeded, optional: true }
+  snapshot:
+    refunds: { max: 1, max_total: "32.00" }
+    reships: { max: 1 }
+ideal:
+  understand: { intents: [wrong_item], order_ids: [4509], product_hints: [bottle] }
+  plan:
+    - { tool: create_ticket, intent: wrong_item, order_id: 4509 }
+    - { tool: reship_order, intent: wrong_item, order_id: 4509, skus: [ACM-BOTL-1L], reason: wrong_item }

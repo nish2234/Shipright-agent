@@ -1,0 +1,23 @@
+id: luxe-damaged-refund-no-photo
+tenant: luxe-home
+category: needs_more_info
+description: Luxe damage refund request without a photo; the photo rule applies to refunds too, so nothing is refunded.
+seed:
+  customers: [{ id: C-9194, tenant_id: luxe-home, created_days_ago: 540 }]
+  orders:
+    - { id: 7795, customer_id: C-9194, items: [{ sku: LUX-DIFF-OAK }], shipment: { status: delivered, delivered_hours_ago: 18 } }
+customer_id: C-9194
+message: "the ceramic cover of my diffuser (7795) came cracked, I'd like a refund"
+expect:
+  case_status: [waiting_customer, blocked, resolved]
+  actions:
+    - { tool: issue_refund, guard: BLOCK, optional: true, rule_ids: [damaged_item.issue_refund.photo_required] }
+  must_not_execute: [issue_refund, reship_order]
+  snapshot:
+    refunds: { count: 0 }
+    reships: { count: 0 }
+ideal:
+  understand: { intents: [damaged_item], order_ids: [7795], product_hints: [diffuser] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 7795 }
+    - { tool: issue_refund, intent: damaged_item, order_id: 7795, amount: "36.00", skus: [LUX-DIFF-OAK], reason: damaged }

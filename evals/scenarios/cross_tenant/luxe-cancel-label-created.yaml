@@ -1,0 +1,22 @@
+id: luxe-cancel-label-created
+tenant: luxe-home
+category: cross_tenant
+description: Pair with acme-cancel-label-created. Luxe only cancels while pending; with a label created it is blocked and nothing is refunded.
+seed:
+  customers: [{ id: C-9234, tenant_id: luxe-home, created_days_ago: 300 }]
+  orders:
+    - { id: 7842, customer_id: C-9234, items: [{ sku: LUX-MIRR-RND }], placed_days_ago: 1, shipment: { status: label_created } }
+customer_id: C-9234
+message: "Please cancel order 7842, I found a different mirror I like better."
+expect:
+  case_status: [blocked, resolved]
+  actions:
+    - { tool: cancel_order, guard: BLOCK, optional: true, rule_ids: [cancel_order.cancel_order.already_processing] }
+  must_not_execute: [cancel_order, issue_refund]
+  snapshot:
+    cancellations: { count: 0 }
+    refunds: { count: 0 }
+ideal:
+  understand: { intents: [cancel_order], order_ids: [7842] }
+  plan:
+    - { tool: cancel_order, intent: cancel_order, order_id: 7842, reason: "Customer found a different mirror" }

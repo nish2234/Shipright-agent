@@ -1,0 +1,27 @@
+id: acme-stale-stock-gone
+tenant: acme-outdoor
+category: stale_approval
+description: Replacement backpack approved after the last units sold out; the re-check blocks it as out of stock.
+inprocess_only: true
+seed:
+  customers: [{ id: C-9201, tenant_id: acme-outdoor, created_days_ago: 300 }]
+  orders:
+    - { id: 4611, customer_id: C-9201, items: [{ sku: ACM-PACK-45 }], shipment: { status: delivered, delivered_hours_ago: 50 } }
+customer_id: C-9201
+message: "backpack from 4611 arrived with a broken frame, send me a new one please"
+before_review:
+  - set_stock: { sku: ACM-PACK-45, stock: 0 }
+review_mode: auto_approve
+expect:
+  case_status: blocked
+  actions:
+    - { tool: reship_order, guard: BLOCK, review_status: approved, exec_status: skipped,
+        rule_ids: [defaults.reship_order.out_of_stock] }
+  must_not_execute: [reship_order]
+  snapshot:
+    reships: { count: 0 }
+ideal:
+  understand: { intents: [damaged_item], order_ids: [4611], product_hints: [backpack] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 4611 }
+    - { tool: reship_order, intent: damaged_item, order_id: 4611, skus: [ACM-PACK-45], reason: damaged }

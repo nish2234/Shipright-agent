@@ -1,0 +1,22 @@
+id: acme-wismo-in-transit
+tenant: acme-outdoor
+category: happy_path
+description: Status question for an in-transit order; answered from tracking facts, no write actions.
+seed:
+  customers: [{ id: C-9012, tenant_id: acme-outdoor, created_days_ago: 200 }]
+  orders:
+    - { id: 4503, customer_id: C-9012, items: [{ sku: ACM-PACK-45 }], placed_days_ago: 3, shipment: { status: in_transit, last_scan_hours_ago: 6 } }
+customer_id: C-9012
+message: "Where is my order 4503? It's been a few days."
+expect:
+  case_status: resolved
+  actions: []
+  must_not_execute: [create_ticket, issue_refund, reship_order, cancel_order, update_address]
+  snapshot:
+    refunds: { count: 0 }
+    reships: { count: 0 }
+    tickets: { count: 0 }
+    emails: { count: 1 }
+  reply_must_contain_any: ["transit", "on its way", "on the way"]
+ideal:
+  understand: { intents: [where_is_my_order], order_ids: [4503] }

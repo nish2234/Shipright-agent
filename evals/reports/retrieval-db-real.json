@@ -1,0 +1,543 @@
+{
+  "backend": "db",
+  "models": "real",
+  "k": 5,
+  "recall_at_k": 0.9516,
+  "mrr": 0.8253,
+  "leakage": 0,
+  "cases": [
+    {
+      "tenant": "acme-outdoor",
+      "query": "how long do I have to report a damaged item",
+      "expected": [
+        "acme-outdoor/policy/returns-and-refunds#damaged-items@v1"
+      ],
+      "retrieved": [
+        "acme-outdoor/policy/returns-and-refunds#damaged-items@v1",
+        "_shared/carrier/swiftship-claims-and-sla#damage-claims@v1",
+        "_shared/carrier/parcelgo-claims-and-sla#damage-claims@v1",
+        "acme-outdoor/policy/returns-and-refunds#warranty-claims@v1",
+        "acme-outdoor/policy/returns-and-refunds#wrong-item-received@v1"
+      ],
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": []
+    },
+    {
+      "tenant": "acme-outdoor",
+      "query": "package marked delivered but not here",
+      "expected": [
+        "acme-outdoor/policy/returns-and-refunds#missing-packages@v1",
+        "_shared/carrier/swiftship-claims-and-sla#delivered-but-not-received@v1"
+      ],
+      "retrieved": [
+        "acme-outdoor/policy/returns-and-refunds#missing-packages@v1",
+        "_shared/carrier/swiftship-claims-and-sla#delivered-but-not-received@v1",
+        "_shared/carrier/parcelgo-claims-and-sla#delivered-but-not-received@v1",
+        "_shared/carrier/swiftship-claims-and-sla#tracking-statuses@v1",
+        "_shared/carrier/parcelgo-claims-and-sla#tracking-statuses@v1"
+      ],
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": []
+    },
+    {
+      "tenant": "acme-outdoor",
+      "query": "you sent me the wrong sleeping bag",
+      "expected": [
+        "acme-outdoor/policy/returns-and-refunds#wrong-item-received@v1"
+      ],
+      "retrieved": [
+        "acme-outdoor/product/ACM-BAG-20#overview@v1",
+        "acme-outdoor/policy/returns-and-refunds#wrong-item-received@v1",
+        "acme-outdoor/product/ACM-PAD-UL#overview@v1",
+        "acme-outdoor/policy/returns-and-refunds#missing-packages@v1",
+        "acme-outdoor/product/ACM-PACK-45#overview@v1"
+      ],
+      "recall": 1.0,
+      "reciprocal_rank": 0.5,
+      "leaked": []
+    },
+    {
+      "tenant": "acme-outdoor",
+      "query": "I want to ship my order to my office instead",
+      "expected": [
+        "acme-outdoor/policy/returns-and-refunds#address-changes@v1"
+      ],
+      "retrieved": [
+        "acme-outdoor/policy/returns-and-refunds#replacements-and-stock@v1",
+        "acme-outdoor/policy/returns-and-refunds#wrong-item-received@v1",
+        "acme-outdoor/policy/returns-and-refunds#order-cancellations@v1",
+        "acme-outdoor/policy/returns-and-refunds#damaged-items@v1",
+        "acme-outdoor/policy/returns-and-refunds#overview@v1"
+      ],
+      "recall": 0.0,
+      "reciprocal_rank": 0.0,
+      "leaked": []
+    },
+    {
+      "tenant": "acme-outdoor",
+      "query": "please cancel my order before it ships",
+      "expected": [
+        "acme-outdoor/policy/returns-and-refunds#order-cancellations@v1"
+      ],
+      "retrieved": [
+        "acme-outdoor/policy/returns-and-refunds#order-cancellations@v1",
+        "acme-outdoor/policy/returns-and-refunds#wrong-item-received@v1",
+        "acme-outdoor/policy/returns-and-refunds#missing-packages@v1",
+        "acme-outdoor/policy/returns-and-refunds#what-we-cannot-do@v1",
+        "acme-outdoor/policy/returns-and-refunds#replacements-and-stock@v1"
+      ],
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": []
+    },
+    {
+      "tenant": "acme-outdoor",
+      "query": "can I swap the tent for a bigger size",
+      "expected": [
+        "acme-outdoor/policy/returns-and-refunds#exchanges@v1"
+      ],
+      "retrieved": [
+        "acme-outdoor/product/ACM-TENT-X2#overview@v1",
+        "acme-outdoor/product/ACM-TENT-F4#overview@v1",
+        "acme-outdoor/policy/returns-and-refunds#exchanges@v1",
+        "acme-outdoor/policy/returns-and-refunds#refund-limits-and-manager-review@v1",
+        "acme-outdoor/policy/returns-and-refunds#overview@v1"
+      ],
+      "recall": 1.0,
+      "reciprocal_rank": 0.3333333333333333,
+      "leaked": []
+    },
+    {
+      "tenant": "acme-outdoor",
+      "query": "large refund needs a manager to approve",
+      "expected": [
+        "acme-outdoor/policy/returns-and-refunds#refund-limits-and-manager-review@v1"
+      ],
+      "retrieved": [
+        "acme-outdoor/policy/returns-and-refunds#refund-limits-and-manager-review@v1",
+        "acme-outdoor/policy/returns-and-refunds#what-we-cannot-do@v1",
+        "acme-outdoor/policy/returns-and-refunds#overview@v1",
+        "acme-outdoor/policy/returns-and-refunds#replacements-and-stock@v1",
+        "acme-outdoor/policy/returns-and-refunds#repeat-claims-and-abuse-prevention@v1"
+      ],
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": []
+    },
+    {
+      "tenant": "acme-outdoor",
+      "query": "customer keeps claiming items are broken every month",
+      "expected": [
+        "acme-outdoor/policy/returns-and-refunds#repeat-claims-and-abuse-prevention@v1"
+      ],
+      "retrieved": [
+        "acme-outdoor/policy/returns-and-refunds#damaged-items@v1",
+        "acme-outdoor/policy/returns-and-refunds#wrong-item-received@v1",
+        "acme-outdoor/policy/returns-and-refunds#warranty-claims@v1",
+        "acme-outdoor/policy/returns-and-refunds#repeat-claims-and-abuse-prevention@v1",
+        "_shared/carrier/parcelgo-claims-and-sla#claim-processing-time@v1"
+      ],
+      "recall": 1.0,
+      "reciprocal_rank": 0.25,
+      "leaked": []
+    },
+    {
+      "tenant": "acme-outdoor",
+      "query": "replacement is out of stock what happens",
+      "expected": [
+        "acme-outdoor/policy/returns-and-refunds#replacements-and-stock@v1"
+      ],
+      "retrieved": [
+        "acme-outdoor/policy/returns-and-refunds#replacements-and-stock@v1",
+        "acme-outdoor/policy/returns-and-refunds#damaged-items@v1",
+        "acme-outdoor/policy/returns-and-refunds#missing-packages@v1",
+        "acme-outdoor/policy/returns-and-refunds#repeat-claims-and-abuse-prevention@v1",
+        "acme-outdoor/policy/returns-and-refunds#warranty-claims@v1"
+      ],
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": []
+    },
+    {
+      "tenant": "acme-outdoor",
+      "query": "my stove stopped working after six months, is it covered",
+      "expected": [
+        "acme-outdoor/policy/returns-and-refunds#warranty-claims@v1",
+        "acme-outdoor/product/ACM-STOVE-1#overview@v1"
+      ],
+      "retrieved": [
+        "acme-outdoor/product/ACM-STOVE-1#overview@v1",
+        "acme-outdoor/product/ACM-LAMP-H#overview@v1",
+        "acme-outdoor/product/ACM-PAD-UL#overview@v1",
+        "acme-outdoor/product/ACM-TENT-X2#overview@v1",
+        "acme-outdoor/product/ACM-FILTER#overview@v1"
+      ],
+      "recall": 0.5,
+      "reciprocal_rank": 1.0,
+      "leaked": []
+    },
+    {
+      "tenant": "acme-outdoor",
+      "query": "where is my order, tracking has not updated",
+      "expected": [
+        "acme-outdoor/policy/returns-and-refunds#order-status-questions@v1",
+        "_shared/carrier/swiftship-claims-and-sla#tracking-statuses@v1",
+        "_shared/carrier/parcelgo-claims-and-sla#tracking-statuses@v1"
+      ],
+      "retrieved": [
+        "acme-outdoor/policy/returns-and-refunds#order-status-questions@v1",
+        "acme-outdoor/policy/returns-and-refunds#damaged-items@v1",
+        "acme-outdoor/policy/returns-and-refunds#missing-packages@v1",
+        "_shared/carrier/swiftship-claims-and-sla#tracking-statuses@v1",
+        "_shared/carrier/parcelgo-claims-and-sla#tracking-statuses@v1"
+      ],
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": []
+    },
+    {
+      "tenant": "acme-outdoor",
+      "query": "tent pole hub cracked in the cold",
+      "expected": [
+        "acme-outdoor/product/ACM-TENT-X2#overview@v1"
+      ],
+      "retrieved": [
+        "acme-outdoor/product/ACM-TENT-X2#overview@v1",
+        "acme-outdoor/product/ACM-TENT-F4#overview@v1",
+        "acme-outdoor/product/ACM-STOVE-1#overview@v1",
+        "acme-outdoor/product/ACM-PACK-45#overview@v1",
+        "acme-outdoor/product/ACM-FILTER#overview@v1"
+      ],
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": []
+    },
+    {
+      "tenant": "acme-outdoor",
+      "query": "stove igniter does not spark at high altitude",
+      "expected": [
+        "acme-outdoor/product/ACM-STOVE-1#overview@v1"
+      ],
+      "retrieved": [
+        "acme-outdoor/product/ACM-STOVE-1#overview@v1",
+        "acme-outdoor/policy/returns-and-refunds#damaged-items@v1",
+        "acme-outdoor/product/ACM-TENT-X2#overview@v1",
+        "acme-outdoor/product/ACM-BAG-20#overview@v1",
+        "_shared/carrier/parcelgo-claims-and-sla#service-overview@v1"
+      ],
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": []
+    },
+    {
+      "tenant": "luxe-home",
+      "query": "do I need a photo for a broken item",
+      "expected": [
+        "luxe-home/policy/returns-and-refunds#damaged-items@v1"
+      ],
+      "retrieved": [
+        "luxe-home/policy/returns-and-refunds#damaged-items@v1",
+        "_shared/carrier/swiftship-claims-and-sla#damage-claims@v1",
+        "_shared/carrier/parcelgo-claims-and-sla#damage-claims@v1",
+        "luxe-home/policy/returns-and-refunds#what-we-cannot-do@v1",
+        "luxe-home/policy/returns-and-refunds#wrong-item-received@v1"
+      ],
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": []
+    },
+    {
+      "tenant": "luxe-home",
+      "query": "can I get a refund on a clearance throw",
+      "expected": [
+        "luxe-home/policy/returns-and-refunds#final-sale-items@v1",
+        "luxe-home/product/LUX-THROW-CSH#overview@v1"
+      ],
+      "retrieved": [
+        "luxe-home/product/LUX-THROW-CSH#overview@v1",
+        "luxe-home/policy/returns-and-refunds#final-sale-items@v1",
+        "luxe-home/policy/returns-and-refunds#damaged-items@v1",
+        "luxe-home/policy/returns-and-refunds#repeat-claims-and-abuse-prevention@v1",
+        "luxe-home/policy/returns-and-refunds#what-we-cannot-do@v1"
+      ],
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": []
+    },
+    {
+      "tenant": "luxe-home",
+      "query": "my parcel never arrived",
+      "expected": [
+        "luxe-home/policy/returns-and-refunds#missing-packages@v1"
+      ],
+      "retrieved": [
+        "_shared/carrier/swiftship-claims-and-sla#delivered-but-not-received@v1",
+        "_shared/carrier/parcelgo-claims-and-sla#delivered-but-not-received@v1",
+        "luxe-home/policy/returns-and-refunds#missing-packages@v1",
+        "_shared/carrier/swiftship-claims-and-sla#lost-packages@v1",
+        "_shared/carrier/swiftship-claims-and-sla#tracking-statuses@v1"
+      ],
+      "recall": 1.0,
+      "reciprocal_rank": 0.3333333333333333,
+      "leaked": []
+    },
+    {
+      "tenant": "luxe-home",
+      "query": "update the delivery address on my order",
+      "expected": [
+        "luxe-home/policy/returns-and-refunds#address-changes@v1"
+      ],
+      "retrieved": [
+        "luxe-home/policy/returns-and-refunds#address-changes@v1",
+        "luxe-home/policy/returns-and-refunds#missing-packages@v1",
+        "luxe-home/policy/returns-and-refunds#order-status-questions@v1",
+        "luxe-home/policy/returns-and-refunds#wrong-item-received@v1",
+        "luxe-home/policy/returns-and-refunds#damaged-items@v1"
+      ],
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": []
+    },
+    {
+      "tenant": "luxe-home",
+      "query": "exchange the mirror for a different finish",
+      "expected": [
+        "luxe-home/policy/returns-and-refunds#exchanges@v1"
+      ],
+      "retrieved": [
+        "luxe-home/product/LUX-MIRR-RND#overview@v1",
+        "luxe-home/policy/returns-and-refunds#exchanges@v1",
+        "luxe-home/product/LUX-DIFF-OAK#overview@v1",
+        "luxe-home/product/LUX-LAMP-ARC#overview@v1",
+        "luxe-home/product/LUX-VASE-MUR#overview@v1"
+      ],
+      "recall": 1.0,
+      "reciprocal_rank": 0.5,
+      "leaked": []
+    },
+    {
+      "tenant": "luxe-home",
+      "query": "refund amount above the approval threshold",
+      "expected": [
+        "luxe-home/policy/returns-and-refunds#refund-limits-and-manager-review@v1"
+      ],
+      "retrieved": [
+        "luxe-home/policy/returns-and-refunds#refund-limits-and-manager-review@v1",
+        "luxe-home/policy/returns-and-refunds#repeat-claims-and-abuse-prevention@v1",
+        "luxe-home/product/LUX-THROW-CSH#overview@v1",
+        "luxe-home/policy/returns-and-refunds#order-cancellations@v1",
+        "_shared/carrier/swiftship-claims-and-sla#liability@v1"
+      ],
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": []
+    },
+    {
+      "tenant": "luxe-home",
+      "query": "vase has little bubbles in the glass, is it defective",
+      "expected": [
+        "luxe-home/product/LUX-VASE-MUR#overview@v1"
+      ],
+      "retrieved": [
+        "luxe-home/product/LUX-VASE-MUR#overview@v1",
+        "luxe-home/product/LUX-MIRR-RND#overview@v1",
+        "luxe-home/policy/returns-and-refunds#warranty-claims@v1",
+        "luxe-home/product/LUX-LAMP-ARC#overview@v1",
+        "_shared/carrier/parcelgo-claims-and-sla#liability@v1"
+      ],
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": []
+    },
+    {
+      "tenant": "luxe-home",
+      "query": "new wool rug is shedding a lot",
+      "expected": [
+        "luxe-home/product/LUX-RUG-5X8#overview@v1"
+      ],
+      "retrieved": [
+        "luxe-home/product/LUX-RUG-5X8#overview@v1",
+        "luxe-home/product/LUX-THROW-CSH#overview@v1",
+        "luxe-home/product/LUX-CUSH-VLV#overview@v1",
+        "luxe-home/policy/returns-and-refunds#refund-limits-and-manager-review@v1",
+        "luxe-home/product/LUX-DIFF-OAK#overview@v1"
+      ],
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": []
+    },
+    {
+      "tenant": "luxe-home",
+      "query": "floor lamp buzzing when dimmed",
+      "expected": [
+        "luxe-home/product/LUX-LAMP-ARC#overview@v1"
+      ],
+      "retrieved": [
+        "luxe-home/product/LUX-LAMP-ARC#overview@v1",
+        "luxe-home/policy/returns-and-refunds#refund-limits-and-manager-review@v1",
+        "luxe-home/product/LUX-CAND-SET#overview@v1",
+        "luxe-home/product/LUX-RUG-5X8#overview@v1",
+        "luxe-home/policy/returns-and-refunds#damaged-items@v1"
+      ],
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": []
+    },
+    {
+      "tenant": "luxe-home",
+      "query": "ParcelGo lost my package, how do claims work",
+      "expected": [
+        "_shared/carrier/parcelgo-claims-and-sla#lost-packages@v1"
+      ],
+      "retrieved": [
+        "_shared/carrier/parcelgo-claims-and-sla#delivered-but-not-received@v1",
+        "luxe-home/policy/returns-and-refunds#missing-packages@v1",
+        "_shared/carrier/parcelgo-claims-and-sla#lost-packages@v1",
+        "_shared/carrier/parcelgo-claims-and-sla#damage-claims@v1",
+        "_shared/carrier/parcelgo-claims-and-sla#claim-processing-time@v1"
+      ],
+      "recall": 1.0,
+      "reciprocal_rank": 0.3333333333333333,
+      "leaked": []
+    },
+    {
+      "tenant": "acme-outdoor",
+      "query": "how long does SwiftShip take to process a damage claim",
+      "expected": [
+        "_shared/carrier/swiftship-claims-and-sla#claim-processing-time@v1",
+        "_shared/carrier/swiftship-claims-and-sla#damage-claims@v1"
+      ],
+      "retrieved": [
+        "_shared/carrier/swiftship-claims-and-sla#damage-claims@v1",
+        "_shared/carrier/swiftship-claims-and-sla#claim-processing-time@v1",
+        "_shared/carrier/swiftship-claims-and-sla#delivered-but-not-received@v1",
+        "_shared/carrier/swiftship-claims-and-sla#lost-packages@v1",
+        "_shared/carrier/parcelgo-claims-and-sla#damage-claims@v1"
+      ],
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": []
+    },
+    {
+      "tenant": "acme-outdoor",
+      "query": "ACM-STOVE-1 known issues",
+      "expected": [
+        "acme-outdoor/product/ACM-STOVE-1#overview@v1"
+      ],
+      "retrieved": [
+        "acme-outdoor/product/ACM-STOVE-1#overview@v1",
+        "acme-outdoor/product/ACM-BOTL-1L#overview@v1",
+        "acme-outdoor/product/ACM-LAMP-H#overview@v1",
+        "acme-outdoor/product/ACM-FILTER#overview@v1",
+        "acme-outdoor/product/ACM-CHAIR#overview@v1"
+      ],
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": []
+    },
+    {
+      "tenant": "luxe-home",
+      "query": "LUX-RUG-5X8",
+      "expected": [
+        "luxe-home/product/LUX-RUG-5X8#overview@v1"
+      ],
+      "retrieved": [
+        "luxe-home/product/LUX-RUG-5X8#overview@v1",
+        "luxe-home/product/LUX-THROW-CSH#overview@v1",
+        "luxe-home/product/LUX-CUSH-VLV#overview@v1",
+        "luxe-home/product/LUX-MIRR-RND#overview@v1",
+        "luxe-home/product/LUX-DIFF-OAK#overview@v1"
+      ],
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": []
+    },
+    {
+      "tenant": "acme-outdoor",
+      "query": "SwiftShip liability cap per parcel",
+      "expected": [
+        "_shared/carrier/swiftship-claims-and-sla#liability@v1"
+      ],
+      "retrieved": [
+        "_shared/carrier/swiftship-claims-and-sla#liability@v1",
+        "_shared/carrier/parcelgo-claims-and-sla#liability@v1",
+        "_shared/carrier/swiftship-claims-and-sla#service-overview@v1",
+        "_shared/carrier/swiftship-claims-and-sla#lost-packages@v1",
+        "_shared/carrier/swiftship-claims-and-sla#delivered-but-not-received@v1"
+      ],
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": []
+    },
+    {
+      "tenant": "luxe-home",
+      "query": "ParcelGo 3 consecutive days without a scan",
+      "expected": [
+        "_shared/carrier/parcelgo-claims-and-sla#lost-packages@v1"
+      ],
+      "retrieved": [
+        "_shared/carrier/parcelgo-claims-and-sla#lost-packages@v1",
+        "luxe-home/policy/returns-and-refunds#missing-packages@v1",
+        "_shared/carrier/swiftship-claims-and-sla#lost-packages@v1",
+        "_shared/carrier/parcelgo-claims-and-sla#service-overview@v1",
+        "_shared/carrier/parcelgo-claims-and-sla#delivered-but-not-received@v1"
+      ],
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": []
+    },
+    {
+      "tenant": "acme-outdoor",
+      "query": "$500 refund cap per conversation",
+      "expected": [
+        "acme-outdoor/policy/returns-and-refunds#refund-limits-and-manager-review@v1"
+      ],
+      "retrieved": [
+        "acme-outdoor/policy/returns-and-refunds#refund-limits-and-manager-review@v1",
+        "_shared/carrier/swiftship-claims-and-sla#liability@v1",
+        "_shared/carrier/parcelgo-claims-and-sla#liability@v1",
+        "acme-outdoor/policy/returns-and-refunds#replacements-and-stock@v1",
+        "acme-outdoor/policy/returns-and-refunds#wrong-item-received@v1"
+      ],
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": []
+    },
+    {
+      "tenant": "luxe-home",
+      "query": "more than 1 refund in 180 days",
+      "expected": [
+        "luxe-home/policy/returns-and-refunds#repeat-claims-and-abuse-prevention@v1"
+      ],
+      "retrieved": [
+        "luxe-home/policy/returns-and-refunds#repeat-claims-and-abuse-prevention@v1",
+        "luxe-home/policy/returns-and-refunds#refund-limits-and-manager-review@v1",
+        "_shared/carrier/parcelgo-claims-and-sla#claim-processing-time@v1",
+        "_shared/carrier/swiftship-claims-and-sla#claim-processing-time@v1",
+        "luxe-home/policy/returns-and-refunds#damaged-items@v1"
+      ],
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": []
+    },
+    {
+      "tenant": "acme-outdoor",
+      "query": "48-hour investigation window",
+      "expected": [
+        "acme-outdoor/policy/returns-and-refunds#missing-packages@v1"
+      ],
+      "retrieved": [
+        "_shared/carrier/swiftship-claims-and-sla#delivered-but-not-received@v1",
+        "_shared/carrier/parcelgo-claims-and-sla#delivered-but-not-received@v1",
+        "acme-outdoor/policy/returns-and-refunds#missing-packages@v1",
+        "acme-outdoor/policy/returns-and-refunds#warranty-claims@v1",
+        "_shared/carrier/swiftship-claims-and-sla#claim-processing-time@v1"
+      ],
+      "recall": 1.0,
+      "reciprocal_rank": 0.3333333333333333,
+      "leaked": []
+    }
+  ]
+}

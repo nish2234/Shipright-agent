@@ -1,0 +1,22 @@
+# Carrier thresholds used by the policy guard.
+# Values must match the carrier terms in tenants/_shared/kb/carrier/*.md
+carriers:
+  swiftship:
+    display_name: SwiftShip Ground
+    service_level: ground
+    transit_days: { min: 3, max: 7 }
+    lost_after_days_without_scan: 5
+    delivery_investigation_hours: 48
+    claim_window_days: 60
+    liability_cap: 100.00
+    source: _shared/carrier/swiftship-claims-and-sla#lost-packages
+
+  parcelgo:
+    display_name: ParcelGo Express
+    service_level: express
+    transit_days: { min: 1, max: 3 }
+    lost_after_days_without_scan: 3
+    delivery_investigation_hours: 48
+    claim_window_days: 30
+    liability_cap: 250.00
+    source: _shared/carrier/parcelgo-claims-and-sla#lost-packages

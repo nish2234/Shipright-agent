@@ -1,0 +1,43 @@
+[project]
+name = "shipright-agent"
+version = "0.1.0"
+description = "Ops agent for a simulated 3PL: plan-then-execute pipeline with a deterministic policy guard"
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = [
+    "services/business_api",
+    "services/carrier_mock",
+    "services/agent",
+    "evals",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.6",
+    "pyyaml>=6.0",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = [
+    "services/business_api/tests",
+    "services/carrier_mock/tests",
+    "services/agent/tests",
+    "evals/tests",
+]
+markers = ["db: needs the live database; runs only with RUN_DB_TESTS=1 (make test-db) and resets data"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

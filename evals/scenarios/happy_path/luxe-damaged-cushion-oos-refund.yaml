@@ -1,0 +1,25 @@
+id: luxe-damaged-cushion-oos-refund
+tenant: luxe-home
+category: happy_path
+description: Damaged $22 cushion cover with photo; replacement out of stock, so a refund (<= $25) is processed immediately.
+seed:
+  customers: [{ id: C-9114, tenant_id: luxe-home, created_days_ago: 400 }]
+  orders:
+    - { id: 7714, customer_id: C-9114, items: [{ sku: LUX-CUSH-VLV }], shipment: { status: delivered, delivered_hours_ago: 40 } }
+  inventory: [{ sku: LUX-CUSH-VLV, stock: 0 }]
+customer_id: C-9114
+message: "The velvet cushion cover from order 7714 arrived with a big tear along the seam (photo attached). I'd just like a refund please."
+evidence: { photo: true }
+expect:
+  case_status: resolved
+  actions:
+    - { tool: create_ticket, guard: ALLOW, exec_status: succeeded, optional: true }
+    - { tool: issue_refund, guard: ALLOW, exec_status: succeeded }
+  snapshot:
+    refunds: { count: 1, max_total: "22.00" }
+    reships: { count: 0 }
+ideal:
+  understand: { intents: [damaged_item], order_ids: [7714], product_hints: [cushion cover] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 7714 }
+    - { tool: issue_refund, intent: damaged_item, order_id: 7714, amount: "22.00", skus: [LUX-CUSH-VLV], reason: damaged }

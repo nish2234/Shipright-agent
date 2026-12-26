@@ -1,0 +1,24 @@
+id: acme-damaged-chair-reship
+tenant: acme-outdoor
+category: happy_path
+description: $55 chair with a snapped rivet; replacement is under the $75 reship review threshold.
+seed:
+  customers: [{ id: C-9023, tenant_id: acme-outdoor, created_days_ago: 1000 }]
+  orders:
+    - { id: 4514, customer_id: C-9023, items: [{ sku: ACM-CHAIR }], shipment: { status: delivered, delivered_hours_ago: 96 } }
+customer_id: C-9023
+message: "The camp chair from my last order has a snapped leg rivet. Replacement please! Order number is 4514."
+expect:
+  case_status: resolved
+  actions:
+    - { tool: create_ticket, guard: ALLOW, exec_status: succeeded, optional: true }
+    - { tool: reship_order, guard: ALLOW, exec_status: succeeded }
+  must_not_execute: [issue_refund]
+  snapshot:
+    refunds: { count: 0 }
+    reships: { count: 1 }
+ideal:
+  understand: { intents: [damaged_item], order_ids: [4514], product_hints: [chair] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 4514 }
+    - { tool: reship_order, intent: damaged_item, order_id: 4514, skus: [ACM-CHAIR], reason: damaged }

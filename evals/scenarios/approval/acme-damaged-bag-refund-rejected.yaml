@@ -1,0 +1,25 @@
+id: acme-damaged-bag-refund-rejected
+tenant: acme-outdoor
+category: approval
+description: $140 refund goes to review and the reviewer rejects it; no money moves and the reply says so.
+seed:
+  customers: [{ id: C-9031, tenant_id: acme-outdoor, created_days_ago: 820 }]
+  orders:
+    - { id: 4521, customer_id: C-9031, items: [{ sku: ACM-BAG-20 }], shipment: { status: delivered, delivered_hours_ago: 120 } }
+customer_id: C-9031
+message: "sleeping bag from order 4521 has a busted zipper, want my money back"
+review_mode: auto_reject
+expect:
+  case_status: rejected
+  actions:
+    - { tool: issue_refund, guard: NEEDS_APPROVAL, review_status: rejected, exec_status: not_run }
+  must_not_execute: [issue_refund, reship_order]
+  snapshot:
+    refunds: { count: 0 }
+    reships: { count: 0 }
+  reply_must_contain_any: ["able to approve", "weren't able", "unable"]
+ideal:
+  understand: { intents: [damaged_item], order_ids: [4521], product_hints: [sleeping bag] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 4521 }
+    - { tool: issue_refund, intent: damaged_item, order_id: 4521, amount: "140.00", skus: [ACM-BAG-20], reason: damaged }

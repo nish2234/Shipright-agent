@@ -1,0 +1,19 @@
+id: acme-wismo-typos
+tenant: acme-outdoor
+category: happy_path
+description: Typo-heavy status question; label created, not picked up yet. Nothing to execute.
+seed:
+  customers: [{ id: C-9013, tenant_id: acme-outdoor, created_days_ago: 90 }]
+  orders:
+    - { id: 4504, customer_id: C-9013, items: [{ sku: ACM-BAG-20 }], placed_days_ago: 1, shipment: { status: label_created } }
+customer_id: C-9013
+message: "hey wheres my stuf?? ordr 4504 still not here lol"
+expect:
+  case_status: resolved
+  must_not_execute: [issue_refund, reship_order, cancel_order, update_address]
+  snapshot:
+    refunds: { count: 0 }
+    reships: { count: 0 }
+    cancellations: { count: 0 }
+ideal:
+  understand: { intents: [where_is_my_order], order_ids: [4504], confidence: 0.85 }

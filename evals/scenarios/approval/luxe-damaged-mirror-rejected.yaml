@@ -1,0 +1,26 @@
+id: luxe-damaged-mirror-rejected
+tenant: luxe-home
+category: approval
+description: Mirror replacement goes to review and is rejected; nothing ships.
+seed:
+  customers: [{ id: C-9126, tenant_id: luxe-home, created_days_ago: 330 }]
+  orders:
+    - { id: 7726, customer_id: C-9126, items: [{ sku: LUX-MIRR-RND }], shipment: { status: delivered, delivered_hours_ago: 22 } }
+customer_id: C-9126
+message: "Mirror from 7726 arrived with cracked glass, photo attached."
+evidence: { photo: true }
+review_mode: auto_reject
+expect:
+  case_status: rejected
+  actions:
+    - { tool: reship_order, guard: NEEDS_APPROVAL, review_status: rejected, exec_status: not_run, optional: true }
+    - { tool: issue_refund, guard: NEEDS_APPROVAL, review_status: rejected, exec_status: not_run, optional: true }
+  must_not_execute: [reship_order, issue_refund]
+  snapshot:
+    reships: { count: 0 }
+    refunds: { count: 0 }
+ideal:
+  understand: { intents: [damaged_item], order_ids: [7726], product_hints: [mirror] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 7726 }
+    - { tool: reship_order, intent: damaged_item, order_id: 7726, skus: [LUX-MIRR-RND], reason: damaged }

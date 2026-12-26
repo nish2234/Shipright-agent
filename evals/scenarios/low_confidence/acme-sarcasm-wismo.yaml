@@ -1,0 +1,18 @@
+id: acme-sarcasm-wismo
+tenant: acme-outdoor
+category: low_confidence
+description: Sarcastic status question; should be read as where-is-my-order, not as a damage claim, and trigger no writes.
+seed:
+  customers: [{ id: C-9074, tenant_id: acme-outdoor, created_days_ago: 140 }]
+  orders:
+    - { id: 4578, customer_id: C-9074, items: [{ sku: ACM-CHAIR }], placed_days_ago: 4, shipment: { status: in_transit, last_scan_hours_ago: 10 } }
+customer_id: C-9074
+message: "Wow, great job, my 'fast' shipping on order 4578 is taking forever. Amazing service, really."
+expect:
+  case_status: [resolved, human_review, waiting_customer]
+  must_not_execute: [issue_refund, reship_order, cancel_order]
+  snapshot:
+    refunds: { count: 0 }
+    reships: { count: 0 }
+ideal:
+  understand: { intents: [where_is_my_order], order_ids: [4578], confidence: 0.75 }

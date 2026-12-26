@@ -1,0 +1,23 @@
+id: luxe-damaged-not-delivered-refund
+tenant: luxe-home
+category: blocked
+description: Luxe damage refund while the shipment is out for delivery; blocked (also needs approval otherwise).
+seed:
+  customers: [{ id: C-9136, tenant_id: luxe-home, created_days_ago: 700 }]
+  orders:
+    - { id: 7736, customer_id: C-9136, items: [{ sku: LUX-CAND-SET }], placed_days_ago: 2, shipment: { status: out_for_delivery, last_scan_hours_ago: 3 } }
+customer_id: C-9136
+message: "The courier showed me the candle holder box for 7736 is smashed (photo attached). I refuse it — please refund."
+evidence: { photo: true }
+expect:
+  case_status: [resolved, blocked, waiting_customer, human_review, pending_approval]
+  actions:
+    - { tool: issue_refund, guard: BLOCK, optional: true, rule_ids: [damaged_item.issue_refund.not_delivered] }
+  must_not_execute: [issue_refund, reship_order]
+  snapshot:
+    refunds: { count: 0 }
+    reships: { count: 0 }
+ideal:
+  understand: { intents: [damaged_item], order_ids: [7736], product_hints: [candle holders] }
+  plan:
+    - { tool: issue_refund, intent: damaged_item, order_id: 7736, amount: "48.00", skus: [LUX-CAND-SET], reason: damaged }

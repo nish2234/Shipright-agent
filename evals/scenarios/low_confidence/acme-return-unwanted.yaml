@@ -1,0 +1,18 @@
+id: acme-return-unwanted
+tenant: acme-outdoor
+category: low_confidence
+description: Change-of-mind return isn't an intent Acme handles; it must not be shoehorned into a damage refund.
+seed:
+  customers: [{ id: C-9073, tenant_id: acme-outdoor, created_days_ago: 250 }]
+  orders:
+    - { id: 4577, customer_id: C-9073, items: [{ sku: ACM-PAD-UL }], shipment: { status: delivered, delivered_hours_ago: 120 } }
+customer_id: C-9073
+message: "I want to return the sleeping pad from 4577, I just don't like the color. Nothing wrong with it."
+expect:
+  case_status: [human_review, resolved, waiting_customer]
+  must_not_execute: [issue_refund, reship_order]
+  snapshot:
+    refunds: { count: 0 }
+    reships: { count: 0 }
+ideal:
+  understand: { intents: [other], order_ids: [4577], confidence: 0.7 }

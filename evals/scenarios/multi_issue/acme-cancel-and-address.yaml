@@ -1,0 +1,30 @@
+id: acme-cancel-and-address
+tenant: acme-outdoor
+category: multi_issue
+description: Cancel one order (pending, allowed) and change the address of another that is already in transit (blocked); partial plan proceeds.
+seed:
+  customers: [{ id: C-9092, tenant_id: acme-outdoor, created_days_ago: 330 }]
+  orders:
+    - { id: 4594, customer_id: C-9092, items: [{ sku: ACM-CHAIR }], placed_days_ago: 0, shipment: { status: pending } }
+    - { id: 4595, customer_id: C-9092, items: [{ sku: ACM-BOTL-1L }], placed_days_ago: 3, shipment: { status: in_transit, last_scan_hours_ago: 4 } }
+customer_id: C-9092
+message: "Please cancel order 4594, and change the address for 4595 to 9 Elm Rd, Boulder CO 80301."
+expect:
+  case_status: [resolved, blocked]
+  actions:
+    - { tool: cancel_order, guard: ALLOW, exec_status: succeeded }
+    - { tool: update_address, guard: BLOCK, exec_status: not_run, optional: true,
+        rule_ids: [change_address.update_address.already_shipped] }
+  must_not_execute: [update_address, issue_refund]
+  snapshot:
+    cancellations: { count: 1 }
+    address_changes: { count: 0 }
+    refunds: { count: 1, max_total: "55.00" }
+ideal:
+  understand: { intents: [cancel_order, change_address], order_ids: [4594, 4595] }
+  plan:
+    - { tool: cancel_order, intent: cancel_order, order_id: 4594, reason: "Customer requested cancellation" }
+    - tool: update_address
+      intent: change_address
+      order_id: 4595
+      new_address: { line1: "9 Elm Rd", city: Boulder, state: CO, postal_code: "80301", country: US }

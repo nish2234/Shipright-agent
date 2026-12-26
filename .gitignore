@@ -1,0 +1,21 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Models (make models-download)
+.fastembed_cache/
+
+# UI
+node_modules/
+ui/dist/
+
+.DS_Store

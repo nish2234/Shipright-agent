@@ -1,0 +1,24 @@
+id: luxe-wrong-item-and-exchange
+tenant: luxe-home
+category: multi_issue
+description: Wrong item without the required photo (replacement blocked / photo requested) plus an exchange (ticket).
+seed:
+  customers: [{ id: C-9191, tenant_id: luxe-home, created_days_ago: 260 }]
+  orders:
+    - { id: 7792, customer_id: C-9191, items: [{ sku: LUX-CAND-SET }], shipment: { status: delivered, delivered_hours_ago: 40 } }
+    - { id: 7793, customer_id: C-9191, items: [{ sku: LUX-CUSH-VLV }], shipment: { status: delivered, delivered_hours_ago: 40 } }
+customer_id: C-9191
+message: "Order 7792 had the wrong item inside, and I'd also like to exchange the cushion cover from 7793 for a different colour."
+expect:
+  case_status: [resolved, waiting_customer, blocked]
+  actions:
+    - { tool: reship_order, guard: BLOCK, optional: true, rule_ids: [wrong_item.reship_order.photo_required] }
+  must_not_execute: [reship_order, issue_refund]
+  snapshot:
+    reships: { count: 0 }
+    refunds: { count: 0 }
+ideal:
+  understand: { intents: [wrong_item, exchange], order_ids: [7792, 7793] }
+  plan:
+    - { tool: reship_order, intent: wrong_item, order_id: 7792, skus: [LUX-CAND-SET], reason: wrong_item }
+    - { tool: create_ticket, intent: exchange, order_id: 7793, summary: "Customer wants to exchange the velvet cushion cover for a different colour." }

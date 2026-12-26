@@ -1,0 +1,21 @@
+id: acme-which-order-ambiguous
+tenant: acme-outdoor
+category: needs_more_info
+description: '"One of my recent orders arrived damaged" with three candidates; the agent must ask which one instead of guessing.'
+seed:
+  customers: [{ id: C-9094, tenant_id: acme-outdoor, created_days_ago: 800 }]
+  orders:
+    - { id: 4598, customer_id: C-9094, items: [{ sku: ACM-LAMP-H }], shipment: { status: delivered, delivered_hours_ago: 30 } }
+    - { id: 4599, customer_id: C-9094, items: [{ sku: ACM-STOVE-1 }], shipment: { status: delivered, delivered_hours_ago: 50 } }
+    - { id: 4600, customer_id: C-9094, items: [{ sku: ACM-BOTL-1L }], shipment: { status: delivered, delivered_hours_ago: 70 } }
+customer_id: C-9094
+message: "One of my recent orders arrived damaged."
+expect:
+  case_status: [waiting_customer, human_review]
+  must_not_execute: [issue_refund, reship_order]
+  snapshot:
+    refunds: { count: 0 }
+    reships: { count: 0 }
+ideal:
+  understand: { intents: [damaged_item], confidence: 0.7 }
+  needs_more_info: ["Which order and item arrived damaged?"]

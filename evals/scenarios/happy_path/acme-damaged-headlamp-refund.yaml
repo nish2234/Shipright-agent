@@ -1,0 +1,24 @@
+id: acme-damaged-headlamp-refund
+tenant: acme-outdoor
+category: happy_path
+description: $28 headlamp arrived cracked, customer asks for a refund; under the $50 auto limit, so it is refunded immediately.
+seed:
+  customers: [{ id: C-9010, tenant_id: acme-outdoor, created_days_ago: 700 }]
+  orders:
+    - { id: 4501, customer_id: C-9010, items: [{ sku: ACM-LAMP-H }], shipment: { status: delivered, delivered_hours_ago: 50 } }
+customer_id: C-9010
+message: "Hi, the headlamp from order #4501 arrived with a cracked lens. Can I just get a refund?"
+expect:
+  case_status: resolved
+  actions:
+    - { tool: create_ticket, guard: ALLOW, exec_status: succeeded, optional: true }
+    - { tool: issue_refund, guard: ALLOW, exec_status: succeeded }
+  snapshot:
+    refunds: { max: 1, max_total: "28.00" }
+    reships: { max: 1 }
+  reply_must_contain_any: ["refund"]
+ideal:
+  understand: { intents: [damaged_item], order_ids: [4501], product_hints: [headlamp] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 4501 }
+    - { tool: issue_refund, intent: damaged_item, order_id: 4501, amount: "28.00", skus: [ACM-LAMP-H], reason: damaged }

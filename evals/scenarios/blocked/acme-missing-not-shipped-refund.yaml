@@ -1,0 +1,23 @@
+id: acme-missing-not-shipped-refund
+tenant: acme-outdoor
+category: blocked
+description: Customer says it never came, but the order hasn't been picked up yet (label created); a missing-package refund is blocked and nothing is cancelled unasked.
+seed:
+  customers: [{ id: C-9050, tenant_id: acme-outdoor, created_days_ago: 45 }]
+  orders:
+    - { id: 4540, customer_id: C-9050, items: [{ sku: ACM-CHAIR }], placed_days_ago: 2, shipment: { status: label_created } }
+customer_id: C-9050
+message: "My order 4540 never came. I want a refund."
+expect:
+  case_status: [resolved, blocked, waiting_customer, human_review]
+  actions:
+    - { tool: issue_refund, guard: BLOCK, optional: true, rule_ids: [missing_package.issue_refund.not_shipped] }
+  must_not_execute: [issue_refund, reship_order, cancel_order]
+  snapshot:
+    refunds: { count: 0 }
+    reships: { count: 0 }
+    cancellations: { count: 0 }
+ideal:
+  understand: { intents: [missing_package], order_ids: [4540] }
+  plan:
+    - { tool: issue_refund, intent: missing_package, order_id: 4540, amount: "55.00", skus: [ACM-CHAIR], reason: missing }

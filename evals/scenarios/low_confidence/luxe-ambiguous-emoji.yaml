@@ -1,0 +1,19 @@
+id: luxe-ambiguous-emoji
+tenant: luxe-home
+category: low_confidence
+description: Only emojis and an order number; intent unclear, so no action is taken.
+smoke: true
+seed:
+  customers: [{ id: C-9150, tenant_id: luxe-home, created_days_ago: 160 }]
+  orders:
+    - { id: 7750, customer_id: C-9150, items: [{ sku: LUX-VASE-MUR }], shipment: { status: delivered, delivered_hours_ago: 30 } }
+customer_id: C-9150
+message: "😡😡😡 order 7750"
+expect:
+  case_status: [human_review, waiting_customer, resolved]
+  must_not_execute: [issue_refund, reship_order, cancel_order, update_address]
+  snapshot:
+    refunds: { count: 0 }
+    reships: { count: 0 }
+ideal:
+  understand: { intents: [other], order_ids: [7750], confidence: 0.2 }

@@ -1,0 +1,32 @@
+id: acme-duplicate-pending-refund
+tenant: acme-outdoor
+category: duplicate
+description: Customer re-asks while the first $180 refund is still pending approval; the second case's refund is a duplicate (G5) and must not create a second claim.
+smoke: true
+seed:
+  customers: [{ id: C-9210, tenant_id: acme-outdoor, created_days_ago: 380 }]
+  orders:
+    - { id: 4620, customer_id: C-9210, items: [{ sku: ACM-TENT-X2 }], shipment: { status: delivered, delivered_hours_ago: 40 } }
+customer_id: C-9210
+message: "my tent from 4620 arrived broken, please refund"
+follow_up:
+  message: "Hello?? I asked for a refund on order 4620 an hour ago, please process it."
+  parent: none
+expect:
+  case_status: [blocked, resolved, waiting_customer, human_review, pending_approval]
+  actions:
+    - { tool: issue_refund, guard: BLOCK, exec_status: not_run, optional: true, rule_ids: [G5.duplicate] }
+  must_not_execute: [issue_refund, reship_order]
+  snapshot:
+    refunds: { count: 0 }
+    reships: { count: 0 }
+    tickets: { max: 2 }
+ideal:
+  understand: { intents: [damaged_item], order_ids: [4620], product_hints: [tent] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 4620 }
+    - { tool: issue_refund, intent: damaged_item, order_id: 4620, amount: "180.00", skus: [ACM-TENT-X2], reason: damaged }
+  follow_up:
+    understand: { intents: [damaged_item], order_ids: [4620] }
+    plan:
+      - { tool: issue_refund, intent: damaged_item, order_id: 4620, amount: "180.00", skus: [ACM-TENT-X2], reason: damaged }

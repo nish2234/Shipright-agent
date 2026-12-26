@@ -1,0 +1,169 @@
+# Demo personas: fixed ids, one per edge case. Applied on top of the generated base dataset
+# (`base: default`) using the same overlay format as eval scenarios (docs/API.md §2.4).
+# Times are relative and resolved at reset, so these never go stale.
+#
+# acme-outdoor (swiftship: lost after 5 days without a scan)  -> customers C-101.., orders 1101..
+# luxe-home    (parcelgo:  lost after 3 days without a scan)  -> customers C-201.., orders 2101..
+
+customers:
+  # ---------- acme-outdoor ----------
+  - { id: C-101, tenant_id: acme-outdoor, name: Dana Reyes, created_days_ago: 700 }        # damaged, high value
+  - { id: C-102, tenant_id: acme-outdoor, name: Marcus Chen, created_days_ago: 420 }       # damaged, low value
+  - { id: C-103, tenant_id: acme-outdoor, name: Priya Natarajan, created_days_ago: 300 }   # lost in transit
+  - { id: C-104, tenant_id: acme-outdoor, name: Tom Becker, created_days_ago: 250 }        # still in transit
+  - { id: C-105, tenant_id: acme-outdoor, name: Aisha Johnson, created_days_ago: 180 }     # pending: cancel/address ok
+  - { id: C-106, tenant_id: acme-outdoor, name: Luis Ortega, created_days_ago: 160 }       # label created
+  - { id: C-107, tenant_id: acme-outdoor, name: Kelly Marsh, created_days_ago: 500 }       # repeat refunder
+  - { id: C-108, tenant_id: acme-outdoor, name: Jonah Park, created_days_ago: 5 }          # new account
+  - { id: C-109, tenant_id: acme-outdoor, name: Sofia Rossi, created_days_ago: 365 }       # out-of-stock item
+  - { id: C-110, tenant_id: acme-outdoor, name: Ben Okafor, created_days_ago: 800 }        # outside 30-day window
+  - { id: C-111, tenant_id: acme-outdoor, name: Hannah Weiss, created_days_ago: 210 }      # "not received", delivered 10h ago
+  - { id: C-112, tenant_id: acme-outdoor, name: Ravi Gupta, created_days_ago: 330 }        # already reshipped
+  # ---------- luxe-home ----------
+  - { id: C-201, tenant_id: luxe-home, name: Charlotte Duval, created_days_ago: 400 }      # damaged vase: photo needed
+  - { id: C-202, tenant_id: luxe-home, name: Omar Haddad, created_days_ago: 260 }          # low-value cushion
+  - { id: C-203, tenant_id: luxe-home, name: Isabelle Laurent, created_days_ago: 380 }     # final-sale throw
+  - { id: C-204, tenant_id: luxe-home, name: Ethan Brooks, created_days_ago: 150 }         # pending: cancel ok
+  - { id: C-205, tenant_id: luxe-home, name: Mei Tanaka, created_days_ago: 190 }           # label created: luxe blocks cancel
+  - { id: C-206, tenant_id: luxe-home, name: Daniel Novak, created_days_ago: 270 }         # lost in transit (parcelgo)
+  - { id: C-207, tenant_id: luxe-home, name: Grace Liu, created_days_ago: 600 }            # repeat refunder
+  - { id: C-208, tenant_id: luxe-home, name: Victor Alvarez, created_days_ago: 520 }       # outside 7-day window
+  - { id: C-209, tenant_id: luxe-home, name: Nora Fitzgerald, created_days_ago: 340 }      # out-of-stock rug
+  - { id: C-210, tenant_id: luxe-home, name: Samuel Adeyemi, created_days_ago: 10 }        # new account
+
+orders:
+  # ---------- acme-outdoor ----------
+  - id: 1101   # $180 tent, delivered 2 days ago -> refund needs approval (> $50)
+    customer_id: C-101
+    items: [{ sku: ACM-TENT-X2 }]
+    placed_days_ago: 6
+    shipment: { status: delivered, delivered_hours_ago: 48 }
+  - id: 1102   # $28 headlamp, delivered 3 days ago -> auto refund allowed
+    customer_id: C-102
+    items: [{ sku: ACM-LAMP-H }]
+    placed_days_ago: 7
+    shipment: { status: delivered, delivered_hours_ago: 72 }
+  - id: 1103   # backpack, no scan for 7 days (> 5) -> missing-package reship/refund allowed
+    customer_id: C-103
+    items: [{ sku: ACM-PACK-45 }]
+    placed_days_ago: 10
+    shipment: { status: in_transit, last_scan_hours_ago: 168 }
+  - id: 1104   # sleeping bag, scanned 20h ago -> still in transit, blocked
+    customer_id: C-104
+    items: [{ sku: ACM-BAG-20 }]
+    placed_days_ago: 3
+    shipment: { status: in_transit, last_scan_hours_ago: 20 }
+  - id: 1105   # pending -> cancel / address change allowed
+    customer_id: C-105
+    items: [{ sku: ACM-CHAIR }, { sku: ACM-BOTL-1L, qty: 2 }]
+    placed_days_ago: 0
+    shipment: { status: pending }
+  - id: 1113   # already cancelled (full refund issued) -> cancel blocked
+    customer_id: C-105
+    items: [{ sku: ACM-PAD-UL }]
+    status: cancelled
+    placed_days_ago: 3
+    shipment: { status: pending }
+  - id: 1106   # label created -> acme still allows cancel/address change
+    customer_id: C-106
+    items: [{ sku: ACM-STOVE-1 }]
+    placed_days_ago: 1
+    shipment: { status: label_created }
+  - id: 1107   # stove delivered, but 3 refunds in last 90 days -> refund blocked (repeat claims)
+    customer_id: C-107
+    items: [{ sku: ACM-STOVE-1 }]
+    placed_days_ago: 5
+    shipment: { status: delivered, delivered_hours_ago: 40 }
+  - id: 1108   # $55 chair, new account (5 days) -> refund needs approval
+    customer_id: C-108
+    items: [{ sku: ACM-CHAIR }]
+    placed_days_ago: 4
+    shipment: { status: delivered, delivered_hours_ago: 24 }
+  - id: 1109   # family tent (out of stock) -> reship blocked, refund needs approval
+    customer_id: C-109
+    items: [{ sku: ACM-TENT-F4 }]
+    placed_days_ago: 8
+    shipment: { status: delivered, delivered_hours_ago: 72 }
+  - id: 1110   # delivered 45 days ago -> outside damage window
+    customer_id: C-110
+    items: [{ sku: ACM-PAD-UL }]
+    placed_days_ago: 50
+    shipment: { status: delivered, delivered_hours_ago: 1080 }
+  - id: 1111   # delivered 10h ago, customer says not received -> 48h investigation window
+    customer_id: C-111
+    items: [{ sku: ACM-FILTER }, { sku: ACM-LAMP-H }]
+    placed_days_ago: 4
+    shipment: { status: delivered, delivered_hours_ago: 10 }
+  - id: 1112   # bottle already reshipped once -> second reship blocked
+    customer_id: C-112
+    items: [{ sku: ACM-BOTL-1L }]
+    placed_days_ago: 14
+    shipment: { status: delivered, delivered_hours_ago: 216 }
+
+  # ---------- luxe-home ----------
+  - id: 2101   # $85 vase delivered 1 day ago -> photo required; with photo, approval
+    customer_id: C-201
+    items: [{ sku: LUX-VASE-MUR }]
+    placed_days_ago: 4
+    shipment: { status: delivered, delivered_hours_ago: 26 }
+  - id: 2102   # $22 cushion -> under $25, but replacement in stock -> approval
+    customer_id: C-202
+    items: [{ sku: LUX-CUSH-VLV }]
+    placed_days_ago: 5
+    shipment: { status: delivered, delivered_hours_ago: 48 }
+  - id: 2103   # final-sale cashmere throw -> refund blocked
+    customer_id: C-203
+    items: [{ sku: LUX-THROW-CSH }]
+    placed_days_ago: 5
+    shipment: { status: delivered, delivered_hours_ago: 50 }
+  - id: 2104   # pending -> cancel / address change allowed
+    customer_id: C-204
+    items: [{ sku: LUX-LAMP-ARC }]
+    placed_days_ago: 0
+    shipment: { status: pending }
+  - id: 2105   # label created -> luxe blocks cancel/address change
+    customer_id: C-205
+    items: [{ sku: LUX-PLATE-SET }]
+    placed_days_ago: 1
+    shipment: { status: label_created }
+  - id: 2106   # parcelgo, no scan for 4 days (> 3) -> missing-package reship allowed (with approval)
+    customer_id: C-206
+    items: [{ sku: LUX-DIFF-OAK }]
+    placed_days_ago: 7
+    shipment: { status: in_transit, last_scan_hours_ago: 96 }
+  - id: 2107   # candle set delivered; 2 refunds in 180 days -> refund blocked
+    customer_id: C-207
+    items: [{ sku: LUX-CAND-SET }]
+    placed_days_ago: 4
+    shipment: { status: delivered, delivered_hours_ago: 30 }
+  - id: 2108   # delivered 10 days ago -> outside 7-day window
+    customer_id: C-208
+    items: [{ sku: LUX-MIRR-RND }]
+    placed_days_ago: 14
+    shipment: { status: delivered, delivered_hours_ago: 240 }
+  - id: 2109   # out-of-stock rug -> reship blocked; refund needs approval
+    customer_id: C-209
+    items: [{ sku: LUX-RUG-5X8 }]
+    placed_days_ago: 6
+    shipment: { status: delivered, delivered_hours_ago: 40 }
+  - id: 2110   # mirror, new account (10 days) -> approval
+    customer_id: C-210
+    items: [{ sku: LUX-MIRR-RND }]
+    placed_days_ago: 5
+    shipment: { status: delivered, delivered_hours_ago: 24 }
+
+refunds:
+  # C-107: three refunds in the last 90 days (acme blocks > 2)
+  - { order_id: 1171, customer_id: C-107, amount: "32.00", reason: damaged, created_days_ago: 15 }
+  - { order_id: 1172, customer_id: C-107, amount: "28.00", reason: missing, created_days_ago: 40 }
+  - { order_id: 1173, customer_id: C-107, amount: "45.00", reason: wrong_item, created_days_ago: 70 }
+  # C-207: two refunds in the last 180 days (luxe blocks > 1)
+  - { order_id: 2171, customer_id: C-207, amount: "48.00", reason: damaged, created_days_ago: 30 }
+  - { order_id: 2172, customer_id: C-207, amount: "36.00", reason: damaged, created_days_ago: 120 }
+
+reships:
+  - { order_id: 1112, reason: damaged, created_days_ago: 7 }
+
+tickets:
+  - { customer_id: C-104, order_id: 1104, category: where_is_my_order, summary: "Customer asked for a tracking update", created_days_ago: 1 }
+  - { customer_id: C-112, order_id: 1112, category: damaged_item, summary: "Bottle arrived dented; replacement sent", status: closed, created_days_ago: 7 }

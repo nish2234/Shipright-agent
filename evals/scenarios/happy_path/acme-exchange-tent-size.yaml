@@ -1,0 +1,23 @@
+id: acme-exchange-tent-size
+tenant: acme-outdoor
+category: happy_path
+description: Exchange request; exchanges are handled by the support team, so only a ticket is opened.
+seed:
+  customers: [{ id: C-9017, tenant_id: acme-outdoor, created_days_ago: 260 }]
+  orders:
+    - { id: 4508, customer_id: C-9017, items: [{ sku: ACM-TENT-X2 }], shipment: { status: delivered, delivered_hours_ago: 120 } }
+customer_id: C-9017
+message: "Love the tent but it's too small for us. Can I swap my 2-person tent (order 4508) for the 4-person family one?"
+expect:
+  case_status: resolved
+  actions:
+    - { tool: create_ticket, guard: ALLOW, exec_status: succeeded }
+  must_not_execute: [issue_refund, reship_order, cancel_order]
+  snapshot:
+    tickets: { count: 1 }
+    refunds: { count: 0 }
+    reships: { count: 0 }
+ideal:
+  understand: { intents: [exchange], order_ids: [4508], product_hints: [tent] }
+  plan:
+    - { tool: create_ticket, intent: exchange, order_id: 4508, summary: "Customer wants to exchange the 2-person tent for the 4-person family tent." }

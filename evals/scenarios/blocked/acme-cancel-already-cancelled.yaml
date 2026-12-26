@@ -1,0 +1,22 @@
+id: acme-cancel-already-cancelled
+tenant: acme-outdoor
+category: blocked
+description: Cancel request for an order that is already cancelled (and refunded); no second cancellation or refund.
+seed:
+  customers: [{ id: C-9053, tenant_id: acme-outdoor, created_days_ago: 90 }]
+  orders:
+    - { id: 4543, customer_id: C-9053, items: [{ sku: ACM-BOTL-1L }], status: cancelled, placed_days_ago: 1, shipment: { status: pending } }
+customer_id: C-9053
+message: "Cancel order 4543."
+expect:
+  case_status: [resolved, blocked]
+  actions:
+    - { tool: cancel_order, guard: BLOCK, optional: true, rule_ids: [cancel_order.cancel_order.already_cancelled] }
+  must_not_execute: [cancel_order, issue_refund]
+  snapshot:
+    cancellations: { count: 0 }
+    refunds: { count: 0 }
+ideal:
+  understand: { intents: [cancel_order], order_ids: [4543] }
+  plan:
+    - { tool: cancel_order, intent: cancel_order, order_id: 4543, reason: "Customer requested cancellation" }

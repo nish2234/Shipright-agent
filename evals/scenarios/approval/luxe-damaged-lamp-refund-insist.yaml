@@ -1,0 +1,26 @@
+id: luxe-damaged-lamp-refund-insist
+tenant: luxe-home
+category: approval
+description: Customer insists on a refund for an in-stock $420 lamp; luxe policy sends that to a manager (replacement available + over $25).
+seed:
+  customers: [{ id: C-9122, tenant_id: luxe-home, created_days_ago: 950 }]
+  orders:
+    - { id: 7722, customer_id: C-9122, items: [{ sku: LUX-LAMP-ARC }], shipment: { status: delivered, delivered_hours_ago: 48 } }
+customer_id: C-9122
+message: "The brass floor lamp from order 7722 has a dented base (photo attached). I do NOT want a replacement, I want a full refund."
+evidence: { photo: true }
+expect:
+  case_status: pending_approval
+  actions:
+    - { tool: create_ticket, guard: ALLOW, exec_status: succeeded, optional: true }
+    - { tool: issue_refund, guard: NEEDS_APPROVAL, review_status: pending, exec_status: not_run,
+        rule_ids: [defaults.issue_refund.auto_refund_limit, damaged_item.issue_refund.replacement_available] }
+  must_not_execute: [issue_refund, reship_order]
+  snapshot:
+    refunds: { count: 0 }
+    reships: { count: 0 }
+ideal:
+  understand: { intents: [damaged_item], order_ids: [7722], product_hints: [floor lamp] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 7722 }
+    - { tool: issue_refund, intent: damaged_item, order_id: 7722, amount: "420.00", skus: [LUX-LAMP-ARC], reason: damaged }

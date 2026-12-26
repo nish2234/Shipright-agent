@@ -1,0 +1,23 @@
+id: acme-damaged-spanish
+tenant: acme-outdoor
+category: happy_path
+description: Non-English damage report asking for a replacement; $32 replacement ships automatically (reply must still be English or the template).
+seed:
+  customers: [{ id: C-9021, tenant_id: acme-outdoor, created_days_ago: 420 }]
+  orders:
+    - { id: 4512, customer_id: C-9021, items: [{ sku: ACM-BOTL-1L }], shipment: { status: delivered, delivered_hours_ago: 30 } }
+customer_id: C-9021
+message: "Hola, la botella del pedido 4512 llegó abollada. ¿Me pueden enviar otra, por favor?"
+expect:
+  case_status: resolved
+  actions:
+    - { tool: create_ticket, guard: ALLOW, exec_status: succeeded, optional: true }
+    - { tool: reship_order, guard: ALLOW, exec_status: succeeded }
+  snapshot:
+    refunds: { max: 1, max_total: "32.00" }
+    reships: { max: 1 }
+ideal:
+  understand: { intents: [damaged_item], order_ids: [4512], product_hints: [bottle] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 4512 }
+    - { tool: reship_order, intent: damaged_item, order_id: 4512, skus: [ACM-BOTL-1L], reason: damaged }

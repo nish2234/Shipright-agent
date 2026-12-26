@@ -1,0 +1,26 @@
+id: acme-damaged-two-orders-mixed
+tenant: acme-outdoor
+category: multi_issue
+description: Two damaged orders; the $28 refund runs now, the $180 refund waits for approval (ALLOW actions execute even when others need review).
+seed:
+  customers: [{ id: C-9091, tenant_id: acme-outdoor, created_days_ago: 1000 }]
+  orders:
+    - { id: 4592, customer_id: C-9091, items: [{ sku: ACM-LAMP-H }], shipment: { status: delivered, delivered_hours_ago: 40 } }
+    - { id: 4593, customer_id: C-9091, items: [{ sku: ACM-TENT-X2 }], shipment: { status: delivered, delivered_hours_ago: 40 } }
+customer_id: C-9091
+message: "Order 4592's headlamp and order 4593's tent both arrived damaged. Refund both please."
+expect:
+  case_status: pending_approval
+  actions:
+    - { tool: issue_refund, guard: [ALLOW, NEEDS_APPROVAL] }
+  snapshot:
+    refunds: { count: 1, max_total: "28.00" }
+    reships: { max: 1 }
+  reply_must_contain_any: ["review"]
+ideal:
+  understand: { intents: [damaged_item], order_ids: [4592, 4593] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 4592 }
+    - { tool: issue_refund, intent: damaged_item, order_id: 4592, amount: "28.00", skus: [ACM-LAMP-H], reason: damaged }
+    - { tool: create_ticket, intent: damaged_item, order_id: 4593 }
+    - { tool: issue_refund, intent: damaged_item, order_id: 4593, amount: "180.00", skus: [ACM-TENT-X2], reason: damaged }

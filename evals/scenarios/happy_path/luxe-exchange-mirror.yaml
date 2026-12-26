@@ -1,0 +1,23 @@
+id: luxe-exchange-mirror
+tenant: luxe-home
+category: happy_path
+description: Luxe exchange request goes to the design concierge team via a ticket.
+seed:
+  customers: [{ id: C-9113, tenant_id: luxe-home, created_days_ago: 800 }]
+  orders:
+    - { id: 7713, customer_id: C-9113, items: [{ sku: LUX-MIRR-RND }], shipment: { status: delivered, delivered_hours_ago: 72 } }
+customer_id: C-9113
+message: "The round mirror (order 7713) is lovely but I'd like a larger size instead. Is an exchange possible?"
+expect:
+  case_status: resolved
+  actions:
+    - { tool: create_ticket, guard: ALLOW, exec_status: succeeded }
+  must_not_execute: [issue_refund, reship_order]
+  snapshot:
+    tickets: { count: 1 }
+    refunds: { count: 0 }
+    reships: { count: 0 }
+ideal:
+  understand: { intents: [exchange], order_ids: [7713], product_hints: [mirror] }
+  plan:
+    - { tool: create_ticket, intent: exchange, order_id: 7713, summary: "Customer would like to exchange the 36in round mirror for a larger size." }

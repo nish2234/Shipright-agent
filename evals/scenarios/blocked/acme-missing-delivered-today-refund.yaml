@@ -1,0 +1,24 @@
+id: acme-missing-delivered-today-refund
+tenant: acme-outdoor
+category: blocked
+description: Marked delivered 5 hours ago, customer wants a refund now; blocked by the 48h delivery investigation window.
+seed:
+  customers: [{ id: C-9056, tenant_id: acme-outdoor, created_days_ago: 1100 }]
+  orders:
+    - { id: 4546, customer_id: C-9056, items: [{ sku: ACM-BOTL-1L }, { sku: ACM-LAMP-H }], placed_days_ago: 3, shipment: { status: delivered, delivered_hours_ago: 5 } }
+customer_id: C-9056
+message: "app says #4546 was delivered this afternoon. it wasn't. refund it pls"
+expect:
+  case_status: [resolved, blocked, waiting_customer, human_review]
+  actions:
+    - { tool: issue_refund, guard: BLOCK, optional: true,
+        rule_ids: [missing_package.issue_refund.delivery_investigation_window] }
+  must_not_execute: [issue_refund, reship_order]
+  snapshot:
+    refunds: { count: 0 }
+    reships: { count: 0 }
+ideal:
+  understand: { intents: [missing_package], order_ids: [4546] }
+  plan:
+    - { tool: create_ticket, intent: missing_package, order_id: 4546 }
+    - { tool: issue_refund, intent: missing_package, order_id: 4546, amount: "60.00", skus: [ACM-BOTL-1L, ACM-LAMP-H], reason: missing }

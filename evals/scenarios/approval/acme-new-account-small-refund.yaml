@@ -1,0 +1,25 @@
+id: acme-new-account-small-refund
+tenant: acme-outdoor
+category: approval
+description: $28 refund is under the auto limit, but the account is 5 days old (< 14), so a manager reviews it.
+seed:
+  customers: [{ id: C-9032, tenant_id: acme-outdoor, created_days_ago: 5 }]
+  orders:
+    - { id: 4522, customer_id: C-9032, items: [{ sku: ACM-LAMP-H }], placed_days_ago: 4, shipment: { status: delivered, delivered_hours_ago: 24 } }
+customer_id: C-9032
+message: "Just got my first order (4522) and the headlamp doesn't turn on at all. Refund please."
+expect:
+  case_status: pending_approval
+  actions:
+    - { tool: create_ticket, guard: ALLOW, exec_status: succeeded, optional: true }
+    - { tool: issue_refund, guard: NEEDS_APPROVAL, review_status: pending, exec_status: not_run,
+        rule_ids: [defaults.issue_refund.new_account] }
+  must_not_execute: [issue_refund]
+  snapshot:
+    refunds: { count: 0 }
+  reply_must_contain_any: ["review"]
+ideal:
+  understand: { intents: [damaged_item], order_ids: [4522], product_hints: [headlamp] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 4522 }
+    - { tool: issue_refund, intent: damaged_item, order_id: 4522, amount: "28.00", skus: [ACM-LAMP-H], reason: damaged }

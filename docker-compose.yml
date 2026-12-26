@@ -1,0 +1,76 @@
+name: shipright
+
+x-python-env: &python-env
+  # Supabase (session pooler). Same URL works on the host and in containers.
+  DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL (Supabase) in .env}
+  SERVICE_API_KEY: ${SERVICE_API_KEY:-dev-service-key}
+  ADMIN_API_KEY: ${ADMIN_API_KEY:-dev-admin-key}
+
+services:
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    ports: ["1025:1025", "8025:8025"]
+
+  carrier-mock:
+    build: { context: ., dockerfile: services/carrier_mock/Dockerfile }
+    environment:
+      <<: *python-env
+    ports: ["8001:8001"]
+
+  business-api:
+    build: { context: ., dockerfile: services/business_api/Dockerfile }
+    environment:
+      <<: *python-env
+      CARRIER_API_URL: http://carrier-mock:8001
+      SMTP_HOST: mailhog
+      SMTP_PORT: "1025"
+    ports: ["8000:8000"]
+    depends_on:
+      carrier-mock: { condition: service_started }
+      mailhog: { condition: service_started }
+
+  agent:
+    build: { context: ., dockerfile: services/agent/Dockerfile }
+    environment:
+      <<: *python-env
+      BUSINESS_API_URL: http://business-api:8000
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      GEMINI_LITE_MODEL: ${GEMINI_LITE_MODEL:-gemini-3.5-flash-lite}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-gemini-embedding-001}
+      TENANTS_DIR: /app/tenants
+      FASTEMBED_CACHE_DIR: /app/.fastembed_cache
+      CORS_ORIGINS: http://localhost:5173,http://localhost:3000
+    volumes:
+      - ./tenants:/app/tenants:ro
+      - ./.fastembed_cache:/app/.fastembed_cache:ro  # filled by `make models-download`
+    ports: ["8080:8080"]
+    depends_on:
+      business-api: { condition: service_started }
+
+  # One-shot job: `make ingest-docker`
+  ingest:
+    profiles: ["jobs"]
+    build: { context: ., dockerfile: services/agent/Dockerfile }
+    command: ["python", "-m", "agent.rag.ingest"]
+    environment:
+      <<: *python-env
+      BUSINESS_API_URL: http://business-api:8000
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-gemini-embedding-001}
+      TENANTS_DIR: /app/tenants
+      FASTEMBED_CACHE_DIR: /app/.fastembed_cache
+    volumes:
+      - ./tenants:/app/tenants:ro
+      - ./.fastembed_cache:/app/.fastembed_cache:ro
+    depends_on:
+      business-api: { condition: service_started }
+
+  ui:
+    build:
+      context: ./ui
+      args:
+        VITE_AGENT_API_URL: ${VITE_AGENT_API_URL:-http://localhost:8080}
+    ports: ["3000:80"]
+    depends_on:
+      agent: { condition: service_started }

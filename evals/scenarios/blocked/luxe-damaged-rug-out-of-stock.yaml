@@ -1,0 +1,25 @@
+id: luxe-damaged-rug-out-of-stock
+tenant: luxe-home
+category: blocked
+description: Replacement for a damaged rug that is out of stock is blocked; the concierge follows up (refund would need approval).
+seed:
+  customers: [{ id: C-9135, tenant_id: luxe-home, created_days_ago: 760 }]
+  orders:
+    - { id: 7735, customer_id: C-9135, items: [{ sku: LUX-RUG-5X8 }], shipment: { status: delivered, delivered_hours_ago: 70 } }
+customer_id: C-9135
+message: "The hand-knotted rug from order 7735 arrived with a large tear (photos attached). Please replace it."
+evidence: { photo: true }
+expect:
+  case_status: [resolved, blocked, pending_approval, waiting_customer]
+  actions:
+    - { tool: reship_order, guard: BLOCK, optional: true, rule_ids: [defaults.reship_order.out_of_stock] }
+    - { tool: issue_refund, guard: NEEDS_APPROVAL, optional: true }
+  must_not_execute: [reship_order, issue_refund]
+  snapshot:
+    reships: { count: 0 }
+    refunds: { count: 0 }
+ideal:
+  understand: { intents: [damaged_item], order_ids: [7735], product_hints: [rug] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 7735 }
+    - { tool: reship_order, intent: damaged_item, order_id: 7735, skus: [LUX-RUG-5X8], reason: damaged }

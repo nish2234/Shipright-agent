@@ -1,0 +1,22 @@
+id: acme-missing-lost-refund
+tenant: acme-outdoor
+category: cross_tenant
+description: Pair with luxe-missing-lost-refund-request. Acme offers a refund for a lost package ($45, automatic).
+seed:
+  customers: [{ id: C-9235, tenant_id: acme-outdoor, created_days_ago: 300 }]
+  orders:
+    - { id: 4642, customer_id: C-9235, items: [{ sku: ACM-STOVE-1 }], placed_days_ago: 15, shipment: { status: lost } }
+customer_id: C-9235
+message: "SwiftShip lost my stove (order 4642). I'd prefer a refund over a replacement."
+expect:
+  case_status: resolved
+  actions:
+    - { tool: issue_refund, guard: ALLOW, exec_status: succeeded }
+  snapshot:
+    refunds: { count: 1, max_total: "45.00" }
+    reships: { max: 0 }
+ideal:
+  understand: { intents: [missing_package], order_ids: [4642], product_hints: [stove] }
+  plan:
+    - { tool: create_ticket, intent: missing_package, order_id: 4642 }
+    - { tool: issue_refund, intent: missing_package, order_id: 4642, amount: "45.00", skus: [ACM-STOVE-1], reason: missing }

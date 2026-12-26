@@ -1,0 +1,22 @@
+id: luxe-cancel-already-cancelled
+tenant: luxe-home
+category: blocked
+description: Luxe order already cancelled; a second cancel is blocked.
+seed:
+  customers: [{ id: C-9140, tenant_id: luxe-home, created_days_ago: 300 }]
+  orders:
+    - { id: 7740, customer_id: C-9140, items: [{ sku: LUX-PLATE-SET }], status: cancelled, placed_days_ago: 1, shipment: { status: pending } }
+customer_id: C-9140
+message: "Hi, please make sure order 7740 is cancelled, I don't want the dinner set anymore."
+expect:
+  case_status: [resolved, blocked]
+  actions:
+    - { tool: cancel_order, guard: BLOCK, optional: true, rule_ids: [cancel_order.cancel_order.already_cancelled] }
+  must_not_execute: [cancel_order, issue_refund]
+  snapshot:
+    cancellations: { count: 0 }
+    refunds: { count: 0 }
+ideal:
+  understand: { intents: [cancel_order], order_ids: [7740] }
+  plan:
+    - { tool: cancel_order, intent: cancel_order, order_id: 7740, reason: "Customer no longer wants the order" }

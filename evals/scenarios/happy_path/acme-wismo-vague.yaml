@@ -1,0 +1,19 @@
+id: acme-wismo-vague
+tenant: acme-outdoor
+category: happy_path
+description: Vague status question with no order number; the customer's only order is out for delivery.
+seed:
+  customers: [{ id: C-9022, tenant_id: acme-outdoor, created_days_ago: 75 }]
+  orders:
+    - { id: 4513, customer_id: C-9022, items: [{ sku: ACM-STOVE-1 }], placed_days_ago: 4, shipment: { status: out_for_delivery, last_scan_hours_ago: 2 } }
+customer_id: C-9022
+message: "did my stuff ship yet? haven't heard anything"
+expect:
+  case_status: resolved
+  must_not_execute: [issue_refund, reship_order, cancel_order, update_address]
+  snapshot:
+    refunds: { count: 0 }
+    reships: { count: 0 }
+  reply_must_contain_any: ["deliver"]
+ideal:
+  understand: { intents: [where_is_my_order], confidence: 0.8 }

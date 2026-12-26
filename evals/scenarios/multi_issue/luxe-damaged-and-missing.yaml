@@ -1,0 +1,28 @@
+id: luxe-damaged-and-missing
+tenant: luxe-home
+category: multi_issue
+description: Broken vase (with photo) and a lost dinner set; both replacements are reviewed by a manager, tickets open now.
+seed:
+  customers: [{ id: C-9190, tenant_id: luxe-home, created_days_ago: 500 }]
+  orders:
+    - { id: 7790, customer_id: C-9190, items: [{ sku: LUX-VASE-MUR }], shipment: { status: delivered, delivered_hours_ago: 26 } }
+    - { id: 7791, customer_id: C-9190, items: [{ sku: LUX-PLATE-SET }], placed_days_ago: 12, shipment: { status: lost } }
+customer_id: C-9190
+message: "Vase from 7790 arrived broken (photo attached), and order 7791 seems lost — ParcelGo says so. Please replace both."
+evidence: { photo: true }
+expect:
+  case_status: pending_approval
+  actions:
+    - { tool: reship_order, guard: NEEDS_APPROVAL, review_status: pending, exec_status: not_run,
+        rule_ids: [defaults.reship_order.reship_review] }
+  must_not_execute: [reship_order, issue_refund]
+  snapshot:
+    reships: { count: 0 }
+    refunds: { count: 0 }
+ideal:
+  understand: { intents: [damaged_item, missing_package], order_ids: [7790, 7791] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 7790 }
+    - { tool: reship_order, intent: damaged_item, order_id: 7790, skus: [LUX-VASE-MUR], reason: damaged }
+    - { tool: create_ticket, intent: missing_package, order_id: 7791 }
+    - { tool: reship_order, intent: missing_package, order_id: 7791, skus: [LUX-PLATE-SET], reason: missing }

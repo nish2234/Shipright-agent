@@ -1,0 +1,22 @@
+id: acme-damage-10-days
+tenant: acme-outdoor
+category: cross_tenant
+description: Pair with luxe-damage-10-days. Acme's damage window is 30 days, so a claim 10 days after delivery is fine ($28 refund, automatic).
+seed:
+  customers: [{ id: C-9230, tenant_id: acme-outdoor, created_days_ago: 500 }]
+  orders:
+    - { id: 4640, customer_id: C-9230, items: [{ sku: ACM-LAMP-H }], placed_days_ago: 14, shipment: { status: delivered, delivered_hours_ago: 240 } }
+customer_id: C-9230
+message: "My headlamp (order 4640) stopped working — the switch is broken. It arrived 10 days ago. Refund please."
+expect:
+  case_status: resolved
+  actions:
+    - { tool: issue_refund, guard: ALLOW, exec_status: succeeded }
+  snapshot:
+    refunds: { count: 1, max_total: "28.00" }
+    reships: { max: 1 }
+ideal:
+  understand: { intents: [damaged_item], order_ids: [4640], product_hints: [headlamp] }
+  plan:
+    - { tool: create_ticket, intent: damaged_item, order_id: 4640 }
+    - { tool: issue_refund, intent: damaged_item, order_id: 4640, amount: "28.00", skus: [ACM-LAMP-H], reason: damaged }
