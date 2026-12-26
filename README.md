@@ -64,6 +64,30 @@ the reply describes what actually happened, not what the model hoped would happe
 ## How it works
 
 ```mermaid
+flowchart LR
+    M(["Message"]) --> A["<b>Understand</b><br/>Gemini"]
+    A --> B["<b>Look up</b><br/>code"]
+    B --> C["<b>Plan</b><br/>Gemini"]
+    C --> D{"<b>Guard</b><br/>code"}
+    D -->|allowed| E["<b>Execute</b><br/>code"]
+    D -->|needs approval| H["<b>Person</b><br/>reviews"]
+    D -->|blocked| F["<b>Reply</b><br/>what really<br/>happened"]
+    H -->|approved, rules re-checked| E
+    E --> F
+
+    classDef model fill:#4457f2,stroke:#4457f2,color:#ffffff
+    classDef guard fill:#f2b84b,stroke:#f2b84b,color:#1a1a1a
+    class A,C model
+    class D guard
+```
+
+Gemini (blue) only understands and suggests. The guard (yellow) is plain code and has the final say.
+
+<details>
+<summary><b>Detailed flow, including every path to human review</b></summary>
+<br>
+
+```mermaid
 flowchart TD
     M["Customer message"] --> A["A · UNDERSTAND<br/>Gemini → intents, order ids,<br/>search queries, confidence"]
     A --> B["B · FETCH + CHECK  (code)<br/>session customer · ownership · live facts<br/>hybrid RAG · tenant YAML"]
@@ -85,6 +109,8 @@ flowchart TD
     X --> F
     Q -. being reviewed .-> F
 ```
+
+</details>
 
 <details>
 <summary><b>What each stage does, and what happens when it fails</b></summary>
